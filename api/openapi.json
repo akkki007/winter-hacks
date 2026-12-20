@@ -66,6 +66,45 @@
         }
       }
     },
+    "/jobs/{job_id}/photo": {
+      "get": {
+        "summary": "Job Photo",
+        "description": "Served through the API rather than S3 so the web page can fetch it for the\nPDF: the bucket has no CORS rules, and an <img> does not need them but a\nfetch does.",
+        "operationId": "job_photo_jobs__job_id__photo_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobs/{job_id}": {
       "get": {
         "summary": "Get Job",
@@ -280,6 +319,17 @@
             ],
             "title": "Playbackurl"
           },
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photourl"
+          },
           "error": {
             "anyOf": [
               {
@@ -317,6 +367,57 @@
             },
             "type": "array",
             "title": "Steps"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "prepMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prepminutes"
+          },
+          "cookMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cookminutes"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servings"
+          },
+          "tips": {
+            "items": {
+              "$ref": "#/components/schemas/Tip"
+            },
+            "type": "array",
+            "title": "Tips"
           }
         },
         "type": "object",
@@ -381,6 +482,24 @@
           "question"
         ],
         "title": "Step"
+      },
+      "Tip": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "quote"
+        ],
+        "title": "Tip"
       },
       "ValidationError": {
         "properties": {

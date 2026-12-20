@@ -36,10 +36,24 @@ class Evidence(BaseModel):
     endMs: int = Field(ge=0)
 
 
+class Tip(BaseModel):
+    text: str
+    # The cook's own words the tip came from, so a tip can be replayed like a step.
+    quote: str
+
+
 class Recipe(BaseModel):
     title: str
     ingredients: list[Ingredient]
     steps: list[Step]
+    # The printed-recipe template wants a summary, prep/cook time, servings and
+    # a tips box. All optional: a video rarely states them, and none may be
+    # invented to fill the slot.
+    description: str | None = None
+    prepMinutes: int | None = None
+    cookMinutes: int | None = None
+    servings: int | None = None
+    tips: list[Tip] = Field(default_factory=list)
 
 
 class JobStatus(BaseModel):
@@ -47,4 +61,5 @@ class JobStatus(BaseModel):
     recipe: Recipe | None = None
     evidence: list[Evidence] | None = None
     playbackUrl: str | None = None
+    photoUrl: str | None = None
     error: str | None = None

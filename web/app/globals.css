@@ -86,7 +86,15 @@ button.primary:hover {
   filter: var(--andaaz-primary-button-hover);
 }
 
-button.primary:active {
+button.primary:disabled,
+button.outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
+button.primary:active:not(:disabled) {
   transform: var(--andaaz-primary-button-press);
   box-shadow: var(--andaaz-primary-button-active-shadow);
 }
@@ -273,209 +281,366 @@ button.secondary:hover {
   }
 }
 
-/* ---------- recipe ---------- */
+/* ---------- the recipe, laid out like a printed recipe ---------- */
 
-.recipe {
-  max-width: 1040px;
+.doc {
+  max-width: 920px;
   margin-inline: auto;
-  padding: 20px 20px 96px;
+  padding: 20px 24px 88px;
 }
 
-.recipe-top {
+.doc-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--andaaz-footer-line);
+  padding-bottom: 16px;
 }
 
-.recipe-grid {
+.doc-rule {
+  margin: 0;
+  border: 0;
+  border-top: 2px solid var(--andaaz-ink);
+}
+
+.doc-rule.thin {
+  border-top: 1px solid #c9c9cb;
+}
+
+.doc-hero {
   display: grid;
-  gap: 40px;
-  padding-top: 32px;
+  gap: 28px;
+  padding: 36px 0;
 }
 
-@media (min-width: 900px) {
-  .recipe-grid {
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 48px;
+@media (min-width: 760px) {
+  .doc-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: 44px;
+    align-items: center;
   }
 }
 
-.stage-pane {
-  position: sticky;
-  top: 20px;
-  align-self: start;
+.doc-hero h1 {
+  font-size: 52px;
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  color: var(--andaaz-heading-ink);
+  text-wrap: balance;
+}
+
+.doc-lead {
+  max-width: 46ch;
+  margin-top: 24px;
+  color: var(--andaaz-ink-secondary);
+  font-size: var(--andaaz-lead-font-size);
+  line-height: var(--andaaz-lead-line-height);
+}
+
+.doc-meta {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  margin: 32px 0 0;
+}
+
+.doc-meta > div {
+  padding: 2px 22px;
+  border-left: 2px solid var(--andaaz-ink);
+}
+
+.doc-meta > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.doc-meta dt {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.doc-meta dd {
+  margin: 6px 0 0;
+  font-size: 17px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+.doc-meta dd[data-empty="yes"] {
+  color: var(--andaaz-ink-muted);
+  font-size: 14px;
+}
+
+.doc-photo {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--andaaz-surface);
+}
+
+.doc-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 13;
+  max-height: 560px;
+  object-fit: cover;
+}
+
+.doc-photo-empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 9 / 13;
+  max-height: 560px;
+  color: var(--andaaz-ink-muted);
+}
+
+/* the video, so a step can be replayed */
+
+.doc-watch {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  padding: 28px 0;
 }
 
 .player-frame {
-  border-radius: var(--andaaz-card-radius);
+  border-radius: 12px;
   overflow: hidden;
-  background: var(--andaaz-surface);
-  box-shadow: var(--andaaz-card-shadow);
-  display: grid;
-}
-
-.player-frame video {
-  width: 100%;
-  display: block;
-  aspect-ratio: 9 / 16;
-  object-fit: cover;
   background: #0b1020;
 }
 
+.player-frame video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+}
+
 .player-empty {
-  padding: 28px 22px;
-  color: var(--andaaz-ink-secondary);
+  padding: 24px 16px;
+  color: var(--andaaz-hero-ink);
 }
 
-.recipe-body h1 {
-  font-size: var(--andaaz-headline-font-size);
-  line-height: var(--andaaz-headline-line-height);
-  font-weight: var(--andaaz-headline-font-weight);
-  letter-spacing: var(--andaaz-headline-letter-spacing);
-  font-variation-settings: var(--andaaz-headline-axes);
-  color: var(--andaaz-heading-ink);
+.doc-watch-text h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-.recipe-body h2 {
-  font-size: var(--andaaz-section-title-font-size);
-  line-height: var(--andaaz-section-title-line-height);
-  font-weight: var(--andaaz-section-title-font-weight);
-  letter-spacing: var(--andaaz-section-title-letter-spacing);
-  font-variation-settings: var(--andaaz-section-title-axes);
-  color: var(--andaaz-heading-ink);
-}
-
-.asks,
-.knowns,
-.steps {
-  margin-top: 40px;
-}
-
-/* ---------- the amounts she never gave ---------- */
-
-.asks-why {
-  max-width: 54ch;
+.doc-watch-text p {
+  max-width: 46ch;
   margin-top: 8px;
   color: var(--andaaz-ink-secondary);
 }
 
-.ask-list {
+/* sections */
+
+.doc-section {
+  padding-top: 40px;
+}
+
+.doc-section h2,
+.doc-tips h2 {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.doc-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.doc-hint {
+  max-width: 62ch;
+  margin-top: 12px;
+  color: var(--andaaz-ink-secondary);
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--andaaz-surface);
+  box-shadow: inset 0 0 0 1px var(--andaaz-line);
+}
+
+.segmented button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--andaaz-ink-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--andaaz-canvas);
+  color: var(--andaaz-ink);
+  box-shadow: var(--andaaz-secondary-button-shadow);
+}
+
+/* ingredients, with square bullets as in the printed recipe */
+
+.doc-ingredients {
   display: grid;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 22px;
 }
 
-.ask-list li {
-  padding: 14px 16px;
-  border: 1px solid var(--andaaz-ask-line);
-  border-radius: var(--andaaz-cue-card-radius);
-  background: var(--andaaz-ask-wash);
+.doc-ingredients li,
+.doc-tips li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
-.ask-list li[data-answered="yes"] {
-  border-color: var(--andaaz-line);
-  background: var(--andaaz-surface);
+.doc-ingredients li::before,
+.doc-tips li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  background: var(--andaaz-ink);
 }
 
-.ask-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.ask-name {
-  color: var(--andaaz-emphasis-ink);
-  font-weight: 500;
-}
-
-.ask-amount {
-  color: var(--andaaz-ask);
-  font-variant-numeric: tabular-nums;
-}
-
-.ask-list li[data-answered="yes"] .ask-amount {
-  color: var(--andaaz-ink);
-}
-
-.ask-field {
-  display: grid;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.ask-field span {
+.doc-ingredients em {
   color: var(--andaaz-ink-secondary);
+}
+
+/* a quantity she never gave, left for the cook to fill in */
+
+.doc-ingredients li.by-eye {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 2px;
+}
+
+.doc-ingredients li.by-eye::before {
+  top: 0.8em;
+}
+
+.by-eye input {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--andaaz-ask-line);
+  border-radius: var(--andaaz-secondary-button-radius);
+  background: var(--andaaz-ask-wash);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+
+.by-eye[data-filled="yes"] input {
+  border-color: var(--andaaz-line);
+  background: var(--andaaz-canvas);
+}
+
+.by-eye-why {
+  grid-column: 1 / -1;
+  color: var(--andaaz-ask);
   font-size: var(--andaaz-caption-font-size);
   line-height: var(--andaaz-caption-line-height);
 }
 
-.ask-field input {
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--andaaz-line);
-  border-radius: var(--andaaz-secondary-button-radius);
-  background: var(--andaaz-canvas);
-  color: inherit;
-  font: inherit;
+.by-eye[data-filled="yes"] .by-eye-why {
+  color: var(--andaaz-ink-muted);
 }
 
-/* ---------- amounts she did give ---------- */
-
-.knowns ul {
-  display: grid;
-  gap: 1px;
-  margin-top: 14px;
-  background: var(--andaaz-cue-divider);
-  border-block: 1px solid var(--andaaz-cue-divider);
-}
-
-.knowns li {
+.doc-save {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 2px;
-  background: var(--andaaz-canvas);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 26px;
 }
 
-.known-amount {
+.doc-save-note {
+  flex-basis: 100%;
   color: var(--andaaz-ink-secondary);
+  font-size: 13px;
+}
+
+/* preparation */
+
+.doc-steps {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+  padding-left: 24px;
+  list-style: decimal;
+}
+
+.doc-steps li::marker {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- the steps, on a spine of time ---------- */
-
-.steps ol {
-  margin-top: 18px;
+.doc-steps li {
+  padding-left: 6px;
+  font-size: 16px;
+  line-height: 1.55;
 }
 
-.steps li {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 18px;
-  padding: 22px 0;
-  border-top: 1px solid var(--andaaz-footer-line);
+.doc-step-text {
+  max-width: 64ch;
 }
 
-.steps li:last-child {
-  border-bottom: 1px solid var(--andaaz-footer-line);
+.doc-step-cue {
+  max-width: 62ch;
+  margin-top: 6px;
+  color: var(--andaaz-ink-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.doc-step-unclear {
+  margin-top: 6px;
+  color: var(--andaaz-ask);
+  font-size: 14px;
+}
+
+.doc-step-said {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 8px;
 }
 
 .step-time {
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  color: var(--andaaz-ink-muted);
-  background: none;
+  padding: 2px 8px;
   border: 0;
-  padding: 2px 0;
+  border-radius: 6px;
+  background: var(--andaaz-surface);
+  box-shadow: inset 0 0 0 1px var(--andaaz-line);
+  color: var(--andaaz-ink-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: color 120ms ease;
+  transition: color 120ms ease, box-shadow 120ms ease;
 }
 
 button.step-time:hover:not(:disabled) {
-  color: var(--andaaz-button-face);
+  color: var(--andaaz-button-edge);
+  box-shadow: inset 0 0 0 1px var(--andaaz-button-face);
 }
 
 button.step-time:disabled {
@@ -483,45 +648,84 @@ button.step-time:disabled {
   opacity: 0.5;
 }
 
-.steps li[data-playing="yes"] .step-time {
-  color: var(--andaaz-button-face);
-  font-weight: 500;
+.doc-steps li[data-playing="yes"] .step-time {
+  color: var(--andaaz-button-edge);
+  box-shadow: inset 0 0 0 1px var(--andaaz-button-face);
 }
 
 .said {
   font-family: var(--font-devanagari);
-  font-size: 19px;
-  line-height: 1.62;
-  color: var(--andaaz-heading-ink);
-  text-wrap: pretty;
-}
-
-.meant {
-  margin-top: 8px;
-  color: var(--andaaz-ink-secondary);
-  max-width: 62ch;
-}
-
-.seen {
-  margin-top: 12px;
-  padding-left: 12px;
-  border-left: 2px solid var(--andaaz-line);
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--andaaz-ink-muted);
-  max-width: 60ch;
 }
 
-.seen-tag {
+/* tips, in a rounded box */
+
+.doc-tips {
+  margin-top: 44px;
+  padding: 26px 30px 28px;
+  border: 1px solid #8d8d90;
+  border-radius: 14px;
+}
+
+.doc-tips h2 {
+  font-size: 26px;
+}
+
+.doc-tips ul {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.tip-quote {
+  display: block;
+  font-family: var(--font-devanagari);
+  font-size: 14px;
+  color: var(--andaaz-ink-muted);
+}
+
+/* closing block, where the printed recipe puts its call to action */
+
+.doc-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid #c9c9cb;
+}
+
+.doc-cta-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.doc-cta-text {
+  max-width: 48ch;
+  margin-top: 6px;
   color: var(--andaaz-ink-secondary);
-  margin-right: 8px;
 }
 
-.seen-tag::after {
-  content: ":";
+button.outline {
+  padding: 13px 24px;
+  border: 2px solid var(--andaaz-ink);
+  border-radius: 4px;
+  background: var(--andaaz-canvas);
+  color: var(--andaaz-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease;
 }
 
-.step-ask {
-  margin-top: 12px;
-  color: var(--andaaz-ask);
+button.outline:hover:not(:disabled) {
+  background: var(--andaaz-surface);
 }
 
 @media (max-width: 640px) {
@@ -539,20 +743,37 @@ button.step-time:disabled {
     line-height: var(--andaaz-mobile-headline-line-height);
   }
 
-  .recipe {
+  .doc {
     padding: 16px 16px 72px;
   }
 
-  .stage-pane {
-    position: static;
+  .doc-hero {
+    padding: 28px 0;
   }
 
-  .player-frame video {
-    aspect-ratio: 16 / 10;
+  .doc-hero h1 {
+    font-size: 38px;
   }
 
-  .steps li {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 12px;
+  .doc-meta > div {
+    padding: 2px 14px;
+  }
+
+  .doc-watch {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .doc-section h2 {
+    font-size: 28px;
+  }
+
+  .doc-ingredients li.by-eye {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .doc-tips {
+    padding: 22px 20px 24px;
   }
 }

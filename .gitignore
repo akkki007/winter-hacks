@@ -11,3 +11,6 @@ next-env.d.ts
 *.mp4
 *.mov
 *.wav
+
+# Derived from the demo clip, so kept out of git like the clip itself
+web/public/sample-photo.jpg

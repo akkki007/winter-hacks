@@ -112,6 +112,25 @@ def extract_wav(video: Path, destination: Path) -> Path:
     return destination
 
 
+def extract_photo(video: Path, at_s: float, destination: Path) -> Path:
+    """One full-size, high-quality still for the recipe's hero photo.
+
+    The frames sampled for the model are shrunk to fit a 640 box; reusing one
+    as the hero would print soft. This re-reads the chosen moment at the
+    source's own resolution, never scaling up.
+    """
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    result = _run([
+        "ffmpeg", "-v", "error", "-y",
+        "-ss", f"{max(at_s, 0):.3f}", "-i", str(video),
+        "-frames:v", "1", "-q:v", "2",
+        str(destination),
+    ])
+    if result.returncode != 0 or not destination.exists() or destination.stat().st_size == 0:
+        raise MediaRejected("Could not take a photo from that video.")
+    return destination
+
+
 def sample_frames(video: Path, at_seconds: list[float], directory: Path) -> list[SampledFrame]:
     """Write one JPEG per requested time. Times past the clip's end are skipped."""
     directory.mkdir(parents=True, exist_ok=True)

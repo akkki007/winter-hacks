@@ -5,6 +5,7 @@ export type Recipe = components["schemas"]["Recipe"];
 export type Step = components["schemas"]["Step"];
 export type Ingredient = components["schemas"]["Ingredient"];
 export type Evidence = components["schemas"]["Evidence"];
+export type Tip = components["schemas"]["Tip"];
 export type JobStage = JobStatus["stage"];
 
 export const POLL_MS = 2000;

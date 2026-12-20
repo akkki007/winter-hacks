@@ -23,8 +23,12 @@ Open http://localhost:3000. FastAPI docs are at http://localhost:8002/docs.
 
 **Try the sample** works with no AWS at all: it reads
 `web/fixtures/sample.json`, a recipe captured from a real run. For the replay
-buttons to do anything, drop the matching clip at `web/public/sample.mp4`.
-Video files are gitignored, so that file is not in the repository.
+buttons and the hero photo to work, drop the matching clip at
+`web/public/sample.mp4` and a still from it at `web/public/sample-photo.jpg`
+(`ffmpeg -ss 20 -i clip.mp4 -frames:v 1 -q:v 2 sample-photo.jpg`). Both are
+derived from the clip and gitignored, so neither is in the repository. The
+summary, tips and photo fields in that fixture were added by hand from the
+transcript rather than captured from a run.
 
 ## What the cloud side needs
 

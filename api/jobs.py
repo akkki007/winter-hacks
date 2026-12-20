@@ -17,7 +17,8 @@ from uuid import UUID
 
 from contracts import Evidence, JobStage, Recipe
 from evidence import find_cues, group_utterances, plan_frame_times
-from media import MediaRejected, extract_wav, sample_frames, validate_video
+from media import MediaRejected, extract_photo, extract_wav, sample_frames, validate_video
+from photo import choose_photo
 from recipe import RecipeInvalid, build_catalog, describe_frames, generate_recipe
 from transcribe import TranscriptionFailed
 
@@ -33,6 +34,7 @@ class Job:
     recipe: Recipe | None = None
     evidence: list[Evidence] | None = None
     video_key: str | None = None
+    photo: bytes | None = None
     error: str | None = None
     history: list[JobStage] = field(default_factory=lambda: ["uploading"])
 
@@ -78,6 +80,22 @@ class JobStore:
         return job
 
 
+def _hero_photo(video, frames, pick, model_id, region, workdir, job_id) -> bytes | None:
+    """A full-size still of the best finished-dish frame, or None. Never fatal."""
+    try:
+        chosen = pick(frames, model_id, region)
+        if chosen is None:
+            return None
+        still = extract_photo(video, chosen.at_s, workdir / f"{job_id}-photo.jpg")
+        try:
+            return still.read_bytes()
+        finally:
+            still.unlink(missing_ok=True)
+    except Exception:  # noqa: BLE001 - a recipe without a picture is still a recipe
+        log.exception("job %s: could not choose a photo", job_id)
+        return None
+
+
 def process(
     job_id: UUID,
     video: Path,
@@ -88,6 +106,7 @@ def process(
     workdir: Path,
     observe=describe_frames,
     compose=generate_recipe,
+    pick_photo=choose_photo,
 ) -> None:
     """Upload, transcribe, look, compose. Every exit leaves the job in a terminal stage."""
     wav = workdir / f"{job_id}.wav"
@@ -123,6 +142,8 @@ def process(
             log.exception("job %s: could not read the frames", job_id)
             observations = []
 
+        photo = _hero_photo(video, frames, pick_photo, model_id, media.region, workdir, job_id)
+
         catalog = build_catalog(utterances, [], observations)
         result = compose(catalog, int(info.duration_s * 1000), model_id, media.region)
 
@@ -131,6 +152,7 @@ def process(
             stage="ready",
             recipe=result.recipe,
             evidence=result.evidence,
+            photo=photo,
             error=None,
         )
 

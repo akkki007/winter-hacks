@@ -38,6 +38,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/{job_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Job Photo
+         * @description Served through the API rather than S3 so the web page can fetch it for the
+         *     PDF: the bucket has no CORS rules, and an <img> does not need them but a
+         *     fetch does.
+         */
+        get: operations["job_photo_jobs__job_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -117,6 +139,8 @@ export interface components {
             evidence?: components["schemas"]["Evidence"][] | null;
             /** Playbackurl */
             playbackUrl?: string | null;
+            /** Photourl */
+            photoUrl?: string | null;
             /** Error */
             error?: string | null;
         };
@@ -128,6 +152,16 @@ export interface components {
             ingredients: components["schemas"]["Ingredient"][];
             /** Steps */
             steps: components["schemas"]["Step"][];
+            /** Description */
+            description?: string | null;
+            /** Prepminutes */
+            prepMinutes?: number | null;
+            /** Cookminutes */
+            cookMinutes?: number | null;
+            /** Servings */
+            servings?: number | null;
+            /** Tips */
+            tips?: components["schemas"]["Tip"][];
         };
         /** Step */
         Step: {
@@ -143,6 +177,13 @@ export interface components {
             visualCue: string | null;
             /** Question */
             question: string | null;
+        };
+        /** Tip */
+        Tip: {
+            /** Text */
+            text: string;
+            /** Quote */
+            quote: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -208,6 +249,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    job_photo_jobs__job_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

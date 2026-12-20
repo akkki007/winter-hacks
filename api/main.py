@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import UUID
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -118,8 +118,23 @@ async def create_job(video: UploadFile, background: BackgroundTasks) -> JobAccep
     return JobAccepted(jobId=job.id)
 
 
+@app.get("/jobs/{job_id}/photo")
+def job_photo(job_id: UUID) -> Response:
+    """Served through the API rather than S3 so the web page can fetch it for the
+    PDF: the bucket has no CORS rules, and an <img> does not need them but a
+    fetch does."""
+    job = state.store.get(job_id)
+    if job is None or job.photo is None:
+        raise HTTPException(status_code=404, detail="That recipe has no photo.")
+    return Response(
+        content=job.photo,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "private, max-age=3600"},
+    )
+
+
 @app.get("/jobs/{job_id}", response_model=JobStatus)
-def get_job(job_id: UUID) -> JobStatus:
+def get_job(job_id: UUID, request: Request) -> JobStatus:
     job = state.store.get(job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="We have no job with that id.")
@@ -136,5 +151,6 @@ def get_job(job_id: UUID) -> JobStatus:
         recipe=job.recipe,
         evidence=job.evidence,
         playbackUrl=playback_url,
+        photoUrl=str(request.url_for("job_photo", job_id=job_id)) if job.photo else None,
         error=job.error,
     )

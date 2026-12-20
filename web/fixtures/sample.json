@@ -2,6 +2,16 @@
   "stage": "ready",
   "recipe": {
     "title": "Kashmiri Rogan Josh",
+    "description": "A slow-cooked mutton curry, coloured deep red with ratanjot oil and eaten with rice.",
+    "prepMinutes": null,
+    "cookMinutes": null,
+    "servings": null,
+    "tips": [
+      {
+        "text": "Traditionally eaten with thick rice, though basmati works too.",
+        "quote": "मोटे वाले चावल के साथ"
+      }
+    ],
     "ingredients": [
       {
         "name": "Mutton",
@@ -231,5 +241,6 @@
     }
   ],
   "playbackUrl": "/sample.mp4",
+  "photoUrl": "/sample-photo.jpg",
   "error": null
 }

@@ -16,10 +16,16 @@ times, finds the moments where an amount is given by feel or a step is gated
 on something visible, looks at the frames around those moments, and writes a
 recipe where every step cites its evidence.
 
-The result is a timeline. Each step shows what she said, what that means in
-English, what the pan looked like at that moment, and a timestamp that seeks
-the video there. Amounts she never stated stay blank and come with a question
-the cook can answer.
+The result is laid out like a printed recipe: title, summary and
+prep/cook/servings beside a photo taken from the video, a bullet list of
+ingredients, numbered preparation and a tips box. Each step also carries what
+she said, what the pan looked like, and a timestamp that seeks the video there.
+Prep and cook time, servings and tips appear only when she says them aloud.
+
+Amounts she never stated are marked *by eye*. In **My version** the cook types
+their own quantity beside each one and presses **Save My Details**; the
+original recipe is never changed. Either version downloads as a PDF in the
+same layout, with the cook's own quantities marked.
 
 ## How it is put together
 

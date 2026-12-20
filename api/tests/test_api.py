@@ -77,6 +77,46 @@ class TestCreateJob:
         assert client.launched == []
 
 
+class TestPhoto:
+    def finish(self, client: TestClient, tiny_mp4: Path, photo: bytes | None):
+        from uuid import UUID
+
+        job_id = upload(client, tiny_mp4).json()["jobId"]
+        state.store.update(
+            UUID(job_id),
+            photo=photo,
+            recipe=Recipe(title="Rogan Josh", ingredients=[], steps=[]),
+            stage="ready",
+        )
+        return job_id
+
+    def test_serves_the_photo_as_a_jpeg(self, client: TestClient, tiny_mp4: Path) -> None:
+        job_id = self.finish(client, tiny_mp4, b"\xff\xd8jpegbytes")
+
+        response = client.get(f"/jobs/{job_id}/photo")
+
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "image/jpeg"
+        assert response.content == b"\xff\xd8jpegbytes"
+
+    def test_announces_the_photo_url_once_ready(self, client: TestClient, tiny_mp4: Path) -> None:
+        job_id = self.finish(client, tiny_mp4, b"\xff\xd8x")
+
+        body = client.get(f"/jobs/{job_id}").json()
+
+        assert body["photoUrl"].endswith(f"/jobs/{job_id}/photo")
+        assert body["photoUrl"].startswith("http")
+
+    def test_has_no_photo_url_when_there_is_no_photo(self, client: TestClient, tiny_mp4: Path) -> None:
+        job_id = self.finish(client, tiny_mp4, None)
+
+        assert client.get(f"/jobs/{job_id}").json()["photoUrl"] is None
+        assert client.get(f"/jobs/{job_id}/photo").status_code == 404
+
+    def test_404s_for_a_job_it_never_issued(self, client: TestClient) -> None:
+        assert client.get(f"/jobs/{uuid4()}/photo").status_code == 404
+
+
 class TestGetJob:
     def test_reports_the_stage_of_a_running_job(self, client: TestClient, tiny_mp4: Path) -> None:
         job_id = upload(client, tiny_mp4).json()["jobId"]

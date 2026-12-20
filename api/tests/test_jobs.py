@@ -75,7 +75,7 @@ def store() -> JobStore:
     return JobStore()
 
 
-def run(store, tiny_mp4, media=None, compose=None, observe=None):
+def run(store, tiny_mp4, media=None, compose=None, observe=None, pick_photo=None):
     job = store.create()
     process(
         job.id,
@@ -86,6 +86,7 @@ def run(store, tiny_mp4, media=None, compose=None, observe=None):
         workdir=Path(tiny_mp4).parent,
         observe=observe or (lambda *a, **k: []),
         compose=compose or (lambda *a, **k: a_recipe()),
+        pick_photo=pick_photo or (lambda *a, **k: None),
     )
     return store.get(job.id)
 
@@ -234,6 +235,35 @@ class TestProcess:
         )
 
         assert list(tmp_path.iterdir()) == []
+
+    def test_keeps_a_full_size_photo_of_the_frame_the_model_picked(
+        self, store: JobStore, tiny_mp4: Path
+    ) -> None:
+        from media import SampledFrame
+
+        job = run(
+            store,
+            tiny_mp4,
+            pick_photo=lambda *a, **k: SampledFrame(at_s=1.0, path=Path("ignored.jpg")),
+        )
+
+        assert job.stage == "ready"
+        assert job.photo is not None and job.photo[:2] == b"\xff\xd8"
+
+    def test_has_no_photo_when_the_model_picks_none(self, store: JobStore, tiny_mp4: Path) -> None:
+        job = run(store, tiny_mp4, pick_photo=lambda *a, **k: None)
+
+        assert job.stage == "ready" and job.photo is None
+
+    def test_a_failing_photo_step_does_not_fail_the_recipe(
+        self, store: JobStore, tiny_mp4: Path
+    ) -> None:
+        def boom(*args, **kwargs):
+            raise RuntimeError("vision is down")
+
+        job = run(store, tiny_mp4, pick_photo=boom)
+
+        assert job.stage == "ready" and job.photo is None
 
     def test_does_not_leak_an_unexpected_error_to_the_cook(
         self, store: JobStore, tiny_mp4: Path

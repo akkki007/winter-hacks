@@ -373,3 +373,103 @@ class TestPinningStepsToTheirQuote:
         kinds = {e.id: e.kind for e in result.evidence}
         cited = result.recipe.steps[0].evidenceIds
         assert [kinds[c] for c in cited] == ["speech", "frame"]
+
+
+class TestTemplateFields:
+    """The page follows a printed-recipe template: a summary, prep/cook/servings
+    and a tips box. None of those may be invented, so each is kept only when the
+    cook's own words back it."""
+
+    @pytest.fixture
+    def said(self):
+        return build_catalog(
+            [
+                utterance("u1", "तेल गरम मसाला", 1_000, 3_000),
+                utterance("u2", "चालीस मिनट पकाओ पाँच लोगों के लिए", 5_000, 8_000),
+                utterance("u3", "मोटे वाले चावल के साथ खाओ", 10_000, 12_000),
+            ],
+            [],
+        )
+
+    def raw(self, **extra) -> dict:
+        base = good_recipe()
+        base["steps"][0]["evidenceIds"] = ["e1"]
+        base.update(extra)
+        return base
+
+    def test_keeps_a_short_summary(self, said) -> None:
+        got = validate_recipe(
+            self.raw(description="A slow mutton curry, red from ratanjot."), said, 60_000
+        )
+
+        assert got.description == "A slow mutton curry, red from ratanjot."
+
+    def test_drops_an_essay_of_a_summary(self, said) -> None:
+        got = validate_recipe(self.raw(description="word " * 200), said, 60_000)
+
+        assert got.description is None
+
+    def test_keeps_times_and_servings_the_cook_actually_said(self, said) -> None:
+        got = validate_recipe(
+            self.raw(
+                cookMinutes=40,
+                servings=5,
+                timingQuote="चालीस मिनट पकाओ पाँच लोगों के लिए",
+            ),
+            said,
+            60_000,
+        )
+
+        assert (got.cookMinutes, got.servings) == (40, 5)
+
+    def test_drops_times_with_no_spoken_source(self, said) -> None:
+        """A model asked for 'prep time' will happily supply a plausible one."""
+        got = validate_recipe(self.raw(cookMinutes=40, servings=5), said, 60_000)
+
+        assert (got.prepMinutes, got.cookMinutes, got.servings) == (None, None, None)
+
+    def test_drops_times_whose_quote_the_cook_never_said(self, said) -> None:
+        got = validate_recipe(
+            self.raw(cookMinutes=40, timingQuote="forty minutes"), said, 60_000
+        )
+
+        assert got.cookMinutes is None
+
+    @pytest.mark.parametrize("field,value", [("cookMinutes", 0), ("cookMinutes", 5000), ("servings", -2)])
+    def test_drops_a_time_that_cannot_be_real(self, said, field, value) -> None:
+        got = validate_recipe(
+            self.raw(timingQuote="चालीस मिनट पकाओ", **{field: value}), said, 60_000
+        )
+
+        assert getattr(got, field) is None
+
+    def test_keeps_a_tip_the_cook_spoke(self, said) -> None:
+        got = validate_recipe(
+            self.raw(tips=[{"text": "Serve with thick rice.", "quote": "मोटे वाले चावल के साथ"}]),
+            said,
+            60_000,
+        )
+
+        assert [t.text for t in got.tips] == ["Serve with thick rice."]
+        assert got.tips[0].quote == "मोटे वाले चावल के साथ"
+
+    def test_drops_a_tip_with_no_spoken_source(self, said) -> None:
+        got = validate_recipe(
+            self.raw(tips=[{"text": "Refrigerate for 5 days.", "quote": "refrigerate"}]),
+            said,
+            60_000,
+        )
+
+        assert got.tips == []
+
+    def test_keeps_at_most_five_tips(self, said) -> None:
+        tips = [{"text": f"Tip {i}", "quote": "मोटे वाले चावल के साथ"} for i in range(9)]
+
+        got = validate_recipe(self.raw(tips=tips), said, 60_000)
+
+        assert len(got.tips) == 5
+
+    def test_a_recipe_without_any_of_it_is_still_valid(self, said) -> None:
+        got = validate_recipe(self.raw(), said, 60_000)
+
+        assert got.description is None and got.tips == []

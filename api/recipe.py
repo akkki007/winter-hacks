@@ -20,7 +20,7 @@ from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from pydantic import ValidationError
 
-from contracts import Evidence, Ingredient, Recipe, Step
+from contracts import Evidence, Ingredient, Recipe, Step, Tip
 from evidence import Utterance, Word
 from media import SampledFrame
 
@@ -30,6 +30,8 @@ MODEL_ATTEMPTS = 2
 ATTACHABLE_NOTE_MS = 10_000
 # Slack between the container duration and the extracted audio's own length.
 TIMING_TOLERANCE_MS = 500
+MAX_DESCRIPTION_CHARS = 320
+MAX_TIPS = 5
 
 _FENCE = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$", re.MULTILINE)
 
@@ -194,6 +196,67 @@ def _quote_span(quote: str, item: CatalogItem) -> tuple[int, int] | None:
     return first, last
 
 
+def _said(quote: object, catalog: list[CatalogItem]) -> str | None:
+    """The quote, tidied, if the cook really said it somewhere in the clip."""
+    if not isinstance(quote, str):
+        return None
+    tidy = " ".join(quote.split())
+    if not tidy:
+        return None
+    for item in catalog:
+        if item.kind == "speech" and tidy in " ".join((item.text or "").split()):
+            return tidy
+    return None
+
+
+def _whole_number(value: object, low: int, high: int) -> int | None:
+    # bool is an int in Python, and `true` is not a number of minutes.
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = int(value)
+    return number if low <= number <= high else None
+
+
+def _template_fields(raw: dict, catalog: list[CatalogItem]) -> dict:
+    """The summary, times and tips a printed-recipe layout has room for.
+
+    A model asked for a prep time supplies a plausible one whether or not the
+    cook said it, so the times survive only beside a quote the cook did say,
+    and a tip only if it carries one of its own.
+    """
+    description = raw.get("description")
+    if isinstance(description, str):
+        description = " ".join(description.split())
+    if not isinstance(description, str) or not description or len(description) > MAX_DESCRIPTION_CHARS:
+        description = None
+
+    timing_source = _said(raw.get("timingQuote"), catalog)
+    prep = cook = servings = None
+    if timing_source:
+        prep = _whole_number(raw.get("prepMinutes"), 1, 24 * 60)
+        cook = _whole_number(raw.get("cookMinutes"), 1, 24 * 60)
+        servings = _whole_number(raw.get("servings"), 1, 100)
+
+    tips: list[Tip] = []
+    for raw_tip in raw.get("tips") or []:
+        if not isinstance(raw_tip, dict):
+            continue
+        text = " ".join(str(raw_tip.get("text", "")).split())
+        quote = _said(raw_tip.get("quote"), catalog)
+        if text and quote:
+            tips.append(Tip(text=text, quote=quote))
+        if len(tips) == MAX_TIPS:
+            break
+
+    return {
+        "description": description,
+        "prepMinutes": prep,
+        "cookMinutes": cook,
+        "servings": servings,
+        "tips": tips,
+    }
+
+
 def validate_recipe(
     raw: dict, catalog: list[CatalogItem], duration_ms: int
 ) -> ValidatedRecipe:
@@ -323,7 +386,12 @@ def validate_recipe(
         )
 
     try:
-        recipe = Recipe(title=title.strip(), ingredients=ingredients, steps=steps)
+        recipe = Recipe(
+            title=title.strip(),
+            ingredients=ingredients,
+            steps=steps,
+            **_template_fields(raw, catalog),
+        )
     except ValidationError as exc:
         raise RecipeInvalid("The recipe does not fit the contract.") from exc
 
@@ -355,6 +423,15 @@ Write the recipe the cook is describing. Rules:
 - Write "title", every ingredient "name" and every "question" in English, the
   way a cook who does not read Hindi would need them ("Mutton", "Yogurt",
   "Ratanjot"). Only "quote" stays in Hindi.
+- "description": one or two plain sentences saying what the dish is, drawn only
+  from what the cook says. No marketing words.
+- "prepMinutes", "cookMinutes" and "servings": fill them ONLY if the cook says
+  them aloud, and then put the exact Hindi words she said in "timingQuote",
+  copied from a speech line. If she does not say them, leave all three null
+  and "timingQuote" null. Never estimate.
+- "tips": asides that are not steps - what to serve it with, what to watch
+  for, how to store it. Each has "text" (English) and "quote" (the exact Hindi
+  words, copied from a speech line). Leave the list empty if there are none.
 - Amounts: if the cook states one, record it. If the cook never says how much
   (very common - "thoda sa", "khoob", or no amount at all), leave "amount"
   null and write a short "question" on that ingredient asking the cook for it.
@@ -363,7 +440,10 @@ Write the recipe the cook is describing. Rules:
 
 Return ONLY JSON in this shape:
 
-{"title": str,
+{"title": str, "description": str|null,
+ "prepMinutes": int|null, "cookMinutes": int|null, "servings": int|null,
+ "timingQuote": str|null,
+ "tips": [{"text": str, "quote": str}],
  "ingredients": [{"name": str, "amount": str|null, "note": str|null, "question": str|null}],
  "steps": [{"id": str, "instruction": str, "quote": str, "evidenceIds": [str],
             "visualCue": str|null, "question": str|null}]}
