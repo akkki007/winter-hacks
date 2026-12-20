@@ -31,7 +31,14 @@ Video files are gitignored, so that file is not in the repository.
 - AWS credentials with Transcribe, S3 and Bedrock access:
   `aws sts get-caller-identity`.
 - A private S3 bucket in your region with all four public-access blocks on and
-  a short lifecycle rule on the demo prefix.
+  a short lifecycle rule on the demo prefix. The pipeline writes everything
+  under `jobs/`, so that is the prefix to expire. On the bucket used here it is
+  set to 7 days:
+
+  ```sh
+  aws s3api put-bucket-lifecycle-configuration --bucket "$DEMO_BUCKET" \
+    --lifecycle-configuration '{"Rules":[{"ID":"expire-demo-jobs-after-7-days","Status":"Enabled","Filter":{"Prefix":"jobs/"},"Expiration":{"Days":7},"AbortIncompleteMultipartUpload":{"DaysAfterInitiation":1}}]}'
+  ```
 - **Bedrock model access is granted per account in the console, and an IAM
   policy does not substitute for it.** On the account used here every
   Anthropic and OpenAI profile returned `AccessDenied` despite
