@@ -9,6 +9,25 @@
   --andaaz-ask-wash: #fdf6f6;
   --andaaz-ask-line: #e8d2d4;
 
+  /* The landing page's spice palette, shared by every page. Re-pointing the
+     tokens recolours the recipe and progress pages without touching each rule. */
+  --lp-cream: #f9f3e6;
+  --lp-sand: #efe6d0;
+  --lp-leaf: #1f3a1d;
+  --lp-night: #34161b;
+  --lp-turmeric: #f4b942;
+  --lp-cardamom: #b7d39a;
+  --lp-cardamom-deep: #83a867;
+  --lp-serif: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+
+  --andaaz-ink: #1f2d1c;
+  --andaaz-ink-secondary: #3d4f3a;
+  --andaaz-ink-muted: #5b6b57;
+  --andaaz-line: #d9d0b8;
+  --andaaz-surface: var(--lp-sand);
+  --andaaz-canvas: var(--lp-cream);
+  --andaaz-heading-ink: var(--lp-leaf);
+
   color-scheme: light;
 }
 
@@ -70,50 +89,42 @@ button.secondary {
 }
 
 button.primary {
-  height: var(--andaaz-primary-button-height);
-  padding: var(--andaaz-primary-button-padding);
-  border-radius: var(--andaaz-primary-button-radius);
-  color: var(--andaaz-primary-button-ink);
-  background: var(--andaaz-primary-button-gradient);
-  box-shadow: var(--andaaz-primary-button-shadow);
-  font-size: var(--andaaz-primary-button-font-size);
-  font-weight: var(--andaaz-primary-button-font-weight);
-  letter-spacing: var(--andaaz-primary-button-letter-spacing);
-  transition: var(--andaaz-primary-button-transition);
+  padding: 12px 26px;
+  border-radius: 999px;
+  color: var(--lp-leaf);
+  background: var(--lp-turmeric);
+  font-size: 14px;
+  font-weight: 500;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-button.primary:hover {
-  filter: var(--andaaz-primary-button-hover);
+button.primary:hover:not(:disabled) {
+  background: #f7c65f;
 }
 
 button.primary:disabled,
 button.outline:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-  filter: none;
-  transform: none;
 }
 
 button.primary:active:not(:disabled) {
-  transform: var(--andaaz-primary-button-press);
-  box-shadow: var(--andaaz-primary-button-active-shadow);
+  transform: scale(0.97);
 }
 
 button.secondary {
-  height: var(--andaaz-secondary-button-height);
-  padding: 0 12px;
-  border-radius: var(--andaaz-secondary-button-radius);
-  color: var(--andaaz-secondary-button-ink);
-  background: var(--andaaz-canvas);
-  box-shadow: var(--andaaz-secondary-button-shadow);
-  font-size: var(--andaaz-secondary-button-font-size);
-  font-weight: var(--andaaz-secondary-button-font-weight);
-  letter-spacing: var(--andaaz-secondary-button-letter-spacing);
-  transition: var(--andaaz-secondary-button-transition);
+  padding: 11px 22px;
+  border-radius: 999px;
+  color: var(--lp-leaf);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lp-leaf);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
 }
 
 button.secondary:hover {
-  box-shadow: var(--andaaz-secondary-button-hover-shadow);
+  background: var(--lp-sand);
 }
 
 .note {
@@ -144,14 +155,6 @@ button.secondary:hover {
 /* ---------- landing page ---------- */
 
 .lp {
-  --lp-cream: #f9f3e6;
-  --lp-sand: #efe6d0;
-  --lp-leaf: #1f3a1d;
-  --lp-night: #34161b;
-  --lp-turmeric: #f4b942;
-  --lp-cardamom: #b7d39a;
-  --lp-cardamom-deep: #83a867;
-  --lp-serif: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
   background: var(--lp-cream);
   color: var(--lp-leaf);
   overflow-x: clip;
@@ -656,10 +659,13 @@ button.secondary:hover {
 }
 
 .progress h2 {
-  font-size: var(--andaaz-section-title-font-size);
-  line-height: var(--andaaz-section-title-line-height);
-  font-weight: var(--andaaz-section-title-font-weight);
-  letter-spacing: var(--andaaz-section-title-letter-spacing);
+  font-family: var(--lp-serif);
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.1;
+  font-weight: 300;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.025em;
+  color: var(--lp-leaf);
 }
 
 .stages {
@@ -685,19 +691,19 @@ button.secondary:hover {
 }
 
 .stage-dot {
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--andaaz-line);
+  background: #cdc3a8;
 }
 
 .stages li[data-state="done"] .stage-dot {
-  background: var(--andaaz-ink-muted);
+  background: var(--lp-cardamom-deep);
 }
 
 .stages li[data-state="now"] .stage-dot {
-  background: var(--andaaz-button-face);
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.16);
+  background: var(--lp-turmeric);
+  box-shadow: 0 0 0 4px rgba(244, 185, 66, 0.3);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -708,7 +714,7 @@ button.secondary:hover {
 
 @keyframes breathe {
   50% {
-    box-shadow: 0 0 0 7px rgba(59, 130, 246, 0.08);
+    box-shadow: 0 0 0 7px rgba(244, 185, 66, 0.12);
   }
 }
 
@@ -727,14 +733,21 @@ button.secondary:hover {
   padding-bottom: 16px;
 }
 
+.doc-bar .wordmark {
+  font-family: var(--lp-serif);
+  font-weight: 500;
+  font-size: 21px;
+  color: var(--lp-leaf);
+}
+
 .doc-rule {
   margin: 0;
   border: 0;
-  border-top: 2px solid var(--andaaz-ink);
+  border-top: 2px solid var(--lp-leaf);
 }
 
 .doc-rule.thin {
-  border-top: 1px solid #c9c9cb;
+  border-top: 1px solid #b9c5a6;
 }
 
 .doc-hero {
@@ -752,11 +765,13 @@ button.secondary:hover {
 }
 
 .doc-hero h1 {
-  font-size: 52px;
-  line-height: 1.08;
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  color: var(--andaaz-heading-ink);
+  font-family: var(--lp-serif);
+  font-size: 56px;
+  line-height: 1.04;
+  font-weight: 300;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.03em;
+  color: var(--lp-leaf);
   text-wrap: balance;
 }
 
@@ -777,7 +792,7 @@ button.secondary:hover {
 
 .doc-meta > div {
   padding: 2px 22px;
-  border-left: 2px solid var(--andaaz-ink);
+  border-left: 2px solid var(--lp-leaf);
 }
 
 .doc-meta > div:first-child {
@@ -806,7 +821,7 @@ button.secondary:hover {
 
 .doc-photo {
   margin: 0;
-  border-radius: 12px;
+  border-radius: 999px 999px 24px 24px / 38% 38% 24px 24px;
   overflow: hidden;
   background: var(--andaaz-surface);
 }
@@ -838,9 +853,9 @@ button.secondary:hover {
 }
 
 .player-frame {
-  border-radius: 12px;
+  border-radius: 22px;
   overflow: hidden;
-  background: #0b1020;
+  background: var(--lp-night);
 }
 
 .player-frame video {
@@ -856,9 +871,10 @@ button.secondary:hover {
 }
 
 .doc-watch-text h2 {
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 700;
+  font-family: var(--lp-serif);
+  font-size: 28px;
+  line-height: 1.12;
+  font-weight: 300;
   letter-spacing: -0.02em;
 }
 
@@ -876,9 +892,11 @@ button.secondary:hover {
 
 .doc-section h2,
 .doc-tips h2 {
-  font-size: 34px;
-  line-height: 1.1;
-  font-weight: 700;
+  font-family: var(--lp-serif);
+  font-size: 40px;
+  line-height: 1.08;
+  font-weight: 300;
+  font-variation-settings: "opsz" 96;
   letter-spacing: -0.025em;
 }
 
@@ -899,16 +917,15 @@ button.secondary:hover {
 .segmented {
   display: inline-flex;
   padding: 3px;
-  border-radius: 9px;
-  background: var(--andaaz-surface);
-  box-shadow: inset 0 0 0 1px var(--andaaz-line);
+  border-radius: 999px;
+  background: var(--lp-sand);
 }
 
 .segmented button {
   height: 30px;
   padding: 0 14px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 999px;
   background: transparent;
   color: var(--andaaz-ink-secondary);
   font: inherit;
@@ -918,9 +935,8 @@ button.secondary:hover {
 }
 
 .segmented button[aria-pressed="true"] {
-  background: var(--andaaz-canvas);
-  color: var(--andaaz-ink);
-  box-shadow: var(--andaaz-secondary-button-shadow);
+  background: var(--lp-leaf);
+  color: var(--lp-cream);
 }
 
 /* ingredients, with square bullets as in the printed recipe */
@@ -947,7 +963,8 @@ button.secondary:hover {
   top: 0.62em;
   width: 7px;
   height: 7px;
-  background: var(--andaaz-ink);
+  background: var(--lp-turmeric);
+  box-shadow: 0 0 0 1px var(--lp-leaf);
 }
 
 .doc-ingredients em {
@@ -969,10 +986,10 @@ button.secondary:hover {
 }
 
 .by-eye input {
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--andaaz-ask-line);
-  border-radius: var(--andaaz-secondary-button-radius);
+  height: 38px;
+  padding: 0 14px;
+  border: 1px dashed var(--andaaz-ask);
+  border-radius: 999px;
   background: var(--andaaz-ask-wash);
   color: inherit;
   font: inherit;
@@ -980,8 +997,8 @@ button.secondary:hover {
 }
 
 .by-eye[data-filled="yes"] input {
-  border-color: var(--andaaz-line);
-  background: var(--andaaz-canvas);
+  border: 1px solid var(--lp-leaf);
+  background: var(--lp-cream);
 }
 
 .by-eye-why {
@@ -1058,9 +1075,8 @@ button.secondary:hover {
 .step-time {
   padding: 2px 8px;
   border: 0;
-  border-radius: 6px;
-  background: var(--andaaz-surface);
-  box-shadow: inset 0 0 0 1px var(--andaaz-line);
+  border-radius: 999px;
+  background: var(--lp-sand);
   color: var(--andaaz-ink-secondary);
   font: inherit;
   font-size: 13px;
@@ -1070,8 +1086,8 @@ button.secondary:hover {
 }
 
 button.step-time:hover:not(:disabled) {
-  color: var(--andaaz-button-edge);
-  box-shadow: inset 0 0 0 1px var(--andaaz-button-face);
+  background: var(--lp-turmeric);
+  color: var(--lp-leaf);
 }
 
 button.step-time:disabled {
@@ -1080,8 +1096,8 @@ button.step-time:disabled {
 }
 
 .doc-steps li[data-playing="yes"] .step-time {
-  color: var(--andaaz-button-edge);
-  box-shadow: inset 0 0 0 1px var(--andaaz-button-face);
+  background: var(--lp-turmeric);
+  color: var(--lp-leaf);
 }
 
 .said {
@@ -1096,8 +1112,18 @@ button.step-time:disabled {
 .doc-tips {
   margin-top: 44px;
   padding: 26px 30px 28px;
-  border: 1px solid #8d8d90;
-  border-radius: 14px;
+  background: var(--lp-cardamom);
+  border-radius: 24px;
+  color: #10250f;
+}
+
+.doc-tips li::before {
+  background: var(--lp-leaf);
+  box-shadow: none;
+}
+
+.doc-tips .tip-quote {
+  color: #2b4529;
 }
 
 .doc-tips h2 {
@@ -1126,37 +1152,41 @@ button.step-time:disabled {
   justify-content: space-between;
   gap: 20px 32px;
   margin-top: 56px;
-  padding-top: 28px;
-  border-top: 1px solid #c9c9cb;
+  padding: 32px 36px;
+  border-radius: 24px;
+  background: var(--lp-night);
+  color: var(--lp-cardamom);
 }
 
 .doc-cta-title {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-family: var(--lp-serif);
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--lp-turmeric);
 }
 
 .doc-cta-text {
   max-width: 48ch;
   margin-top: 6px;
-  color: var(--andaaz-ink-secondary);
+  color: var(--lp-cardamom);
 }
 
 button.outline {
-  padding: 13px 24px;
-  border: 2px solid var(--andaaz-ink);
-  border-radius: 4px;
-  background: var(--andaaz-canvas);
-  color: var(--andaaz-ink);
+  padding: 12px 26px;
+  border: 1px solid var(--lp-turmeric);
+  border-radius: 999px;
+  background: var(--lp-turmeric);
+  color: var(--lp-leaf);
   font: inherit;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color 120ms ease;
 }
 
 button.outline:hover:not(:disabled) {
-  background: var(--andaaz-surface);
+  background: #f7c65f;
 }
 
 @media (max-width: 640px) {
@@ -1169,7 +1199,7 @@ button.outline:hover:not(:disabled) {
   }
 
   .doc-hero h1 {
-    font-size: 38px;
+    font-size: 40px;
   }
 
   .doc-meta > div {
@@ -1182,7 +1212,7 @@ button.outline:hover:not(:disabled) {
   }
 
   .doc-section h2 {
-    font-size: 28px;
+    font-size: 32px;
   }
 
   .doc-ingredients li.by-eye {
