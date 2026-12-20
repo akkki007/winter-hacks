@@ -28,6 +28,8 @@ MODEL_TIMEOUT_SECONDS = 90
 MODEL_ATTEMPTS = 2
 # A visual note wider than this is the clip overview, not a note about one step.
 ATTACHABLE_NOTE_MS = 10_000
+# Slack between the container duration and the extracted audio's own length.
+TIMING_TOLERANCE_MS = 500
 
 _FENCE = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$", re.MULTILINE)
 
@@ -196,8 +198,13 @@ def validate_recipe(
     raw: dict, catalog: list[CatalogItem], duration_ms: int
 ) -> ValidatedRecipe:
     """Check every citation, then sanitise the claims the evidence will not carry."""
+    # ffprobe reports the container's duration, which disagrees with the
+    # extracted audio by a few milliseconds in either direction. Without the
+    # tolerance a last word ending on that boundary fails the job, and both
+    # attempts re-validate the same catalog, so it fails unrecoverably.
+    latest = duration_ms + TIMING_TOLERANCE_MS
     for item in catalog:
-        if item.start_ms < 0 or item.end_ms > duration_ms:
+        if item.start_ms < 0 or item.end_ms > latest:
             raise RecipeInvalid(f"Evidence {item.id} is outside the clip.")
 
     by_id = {item.id: item for item in catalog}

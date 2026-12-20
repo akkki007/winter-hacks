@@ -3,7 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import sample from "../fixtures/sample.json";
-import { ApiError, createJob, readJob, POLL_MS, type JobStatus } from "../lib/api";
+import {
+  ApiError,
+  MAX_POLL_FAILURES,
+  createJob,
+  isWaiting,
+  nextPollDelay,
+  readJob,
+  type JobStage,
+  type JobStatus,
+} from "../lib/api";
 import { Intro } from "../components/Intro";
 import { Progress } from "../components/Progress";
 import { RecipeView } from "../components/RecipeView";
@@ -17,24 +26,36 @@ export default function Home() {
   useEffect(() => {
     if (!jobId) return;
     let live = true;
+    let timer = 0;
+    let failures = 0;
 
     const tick = async () => {
+      let stage: JobStage = "uploading";
       try {
         const next = await readJob(jobId);
         if (!live) return;
+        failures = 0;
+        stage = next.stage;
         setJob(next);
-        if (next.stage !== "ready" && next.stage !== "failed") {
-          window.setTimeout(tick, POLL_MS);
-        }
       } catch (error) {
         if (!live) return;
-        setJob({ stage: "failed", error: (error as Error).message });
+        failures += 1;
+        // One dropped request during a thirty second pipeline is not a dead
+        // job. Only give up once the failures stop looking transient.
+        if (failures >= MAX_POLL_FAILURES) {
+          setJob({ stage: "failed", error: (error as Error).message });
+          return;
+        }
       }
+
+      const delay = nextPollDelay(stage, failures);
+      if (delay !== null) timer = window.setTimeout(tick, delay);
     };
 
-    tick();
+    void tick();
     return () => {
       live = false;
+      window.clearTimeout(timer);
     };
   }, [jobId]);
 
@@ -76,8 +97,8 @@ export default function Home() {
     return <RecipeView job={job} playerRef={player} onSeek={seek} onReset={reset} />;
   }
 
-  if (job && job.stage !== "failed") {
-    return <Progress stage={job.stage} />;
+  if (job && isWaiting(job)) {
+    return <Progress stage={job.stage} onCancel={reset} />;
   }
 
   return <Intro onPick={start} onSample={showSample} error={uploadError ?? job?.error ?? null} />;

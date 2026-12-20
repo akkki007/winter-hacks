@@ -109,13 +109,28 @@ class TestJobStore:
 
         assert store.get(job.id).stage == "transcribing"
 
+    def test_sets_the_recipe_before_it_says_ready(self, store: JobStore) -> None:
+        """A poll that catches ready-without-a-recipe strands the page forever,
+        because the client stops polling on the stage alone."""
+        job = store.create()
+
+        store.update(job.id, stage="ready", recipe=a_recipe().recipe)
+
+        assert store.get(job.id).recipe is not None
+
+    def test_refuses_to_call_a_job_ready_with_no_recipe(self, store: JobStore) -> None:
+        job = store.create()
+
+        with pytest.raises(ValueError, match="recipe"):
+            store.update(job.id, stage="ready")
+
     def test_remembers_the_stages_a_job_went_through(self, store: JobStore) -> None:
         job = store.create()
 
         store.update(job.id, stage="transcribing")
-        store.update(job.id, stage="ready")
+        store.update(job.id, stage="aligning")
 
-        assert store.get(job.id).history == ["uploading", "transcribing", "ready"]
+        assert store.get(job.id).history == ["uploading", "transcribing", "aligning"]
 
 
 class TestProcess:
@@ -180,6 +195,45 @@ class TestProcess:
         job = run(store, tiny_mp4, observe=blind)
 
         assert job.stage == "ready"
+
+    def test_clears_up_the_audio_and_frames_it_extracted(
+        self, store: JobStore, tiny_mp4: Path, tmp_path: Path
+    ) -> None:
+        """Three megabytes a job adds up over a night of rehearsals."""
+        job = store.create()
+
+        process(
+            job.id,
+            tiny_mp4,
+            store=store,
+            media=FakeMediaStore(),
+            model_id="test-model",
+            workdir=tmp_path,
+            observe=lambda *a, **k: [],
+            compose=lambda *a, **k: a_recipe(),
+        )
+
+        assert list(tmp_path.iterdir()) == []
+
+    def test_clears_up_after_a_failure_too(
+        self, store: JobStore, tiny_mp4: Path, tmp_path: Path
+    ) -> None:
+        def refuse(*args, **kwargs):
+            raise RecipeInvalid("no")
+
+        job = store.create()
+        process(
+            job.id,
+            tiny_mp4,
+            store=store,
+            media=FakeMediaStore(),
+            model_id="test-model",
+            workdir=tmp_path,
+            observe=lambda *a, **k: [],
+            compose=refuse,
+        )
+
+        assert list(tmp_path.iterdir()) == []
 
     def test_does_not_leak_an_unexpected_error_to_the_cook(
         self, store: JobStore, tiny_mp4: Path

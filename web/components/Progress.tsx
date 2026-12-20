@@ -4,7 +4,13 @@ import { STAGE_COPY, type JobStage } from "../lib/api";
 
 const ORDER: JobStage[] = ["uploading", "transcribing", "aligning"];
 
-export function Progress({ stage }: { stage: JobStage }) {
+export function Progress({
+  stage,
+  onCancel,
+}: {
+  stage: JobStage;
+  onCancel: () => void;
+}) {
   const reached = ORDER.indexOf(stage);
 
   return (
@@ -24,6 +30,10 @@ export function Progress({ stage }: { stage: JobStage }) {
       </ol>
 
       <p className="note">A minute of video takes about half a minute to read.</p>
+
+      <button type="button" className="secondary" onClick={onCancel}>
+        Start over
+      </button>
     </main>
   );
 }

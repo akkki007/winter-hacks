@@ -14,11 +14,18 @@ type Props = {
 export function RecipeView({ job, playerRef, onSeek, onReset }: Props) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [playing, setPlaying] = useState<string | null>(null);
+  const [playbackBroken, setPlaybackBroken] = useState(false);
 
   const recipe = job.recipe!;
   const evidence: Evidence[] = job.evidence ?? [];
-  const unanswered = recipe.ingredients.filter((item) => item.question);
-  const known = recipe.ingredients.filter((item) => !item.question);
+
+  // Keyed by position, not by name: nothing stops the model writing "Oil"
+  // twice, and two ingredients sharing one answer field is worse than ugly.
+  const asked = recipe.ingredients
+    .map((item, index) => ({ item, key: `${index}` }))
+    .filter(({ item }) => item.question);
+  const stated = recipe.ingredients.filter((item) => !item.question);
+  const answeredCount = asked.filter(({ key }) => answers[key]?.trim()).length;
 
   const replay = (stepId: string, ms: number) => {
     setPlaying(stepId);
@@ -44,6 +51,8 @@ export function RecipeView({ job, playerRef, onSeek, onReset }: Props) {
                 controls
                 playsInline
                 preload="metadata"
+                onError={() => setPlaybackBroken(true)}
+                onLoadedMetadata={() => setPlaybackBroken(false)}
               />
             ) : (
               <p className="player-empty">
@@ -52,24 +61,33 @@ export function RecipeView({ job, playerRef, onSeek, onReset }: Props) {
               </p>
             )}
           </div>
+
+          {playbackBroken ? (
+            <p className="error" role="alert">
+              The link to this video has expired. Reload the page to get a
+              fresh one; the recipe below is unchanged.
+            </p>
+          ) : null}
         </aside>
 
         <div className="recipe-body">
           <h1>{recipe.title}</h1>
 
-          {unanswered.length > 0 ? (
+          {asked.length > 0 ? (
             <section className="asks">
               <h2>What she never said</h2>
               <p className="asks-why">
-                She cooked these by eye. Fill in what you know and the recipe
-                updates; leave them and they stay honest about the gap.
+                She cooked these by eye.{" "}
+                {answeredCount > 0
+                  ? `${answeredCount} of ${asked.length} filled in.`
+                  : "Fill in what you know; leave the rest and the recipe stays honest about the gap."}
               </p>
 
               <ul className="ask-list">
-                {unanswered.map((item) => {
-                  const answer = answers[item.name]?.trim();
+                {asked.map(({ item, key }) => {
+                  const answer = answers[key]?.trim();
                   return (
-                    <li key={item.name} data-answered={answer ? "yes" : "no"}>
+                    <li key={key} data-answered={answer ? "yes" : "no"}>
                       <div className="ask-head">
                         <span className="ask-name">{item.name}</span>
                         <span className="ask-amount">{answer || "by eye"}</span>
@@ -80,11 +98,11 @@ export function RecipeView({ job, playerRef, onSeek, onReset }: Props) {
                           type="text"
                           inputMode="text"
                           placeholder="e.g. two tablespoons"
-                          value={answers[item.name] ?? ""}
+                          value={answers[key] ?? ""}
                           onChange={(event) =>
                             setAnswers((current) => ({
                               ...current,
-                              [item.name]: event.target.value,
+                              [key]: event.target.value,
                             }))
                           }
                         />
@@ -96,12 +114,12 @@ export function RecipeView({ job, playerRef, onSeek, onReset }: Props) {
             </section>
           ) : null}
 
-          {known.length > 0 ? (
+          {stated.length > 0 ? (
             <section className="knowns">
               <h2>She did say</h2>
               <ul>
-                {known.map((item) => (
-                  <li key={item.name}>
+                {stated.map((item, index) => (
+                  <li key={index}>
                     <span>{item.name}</span>
                     <span className="known-amount">{item.amount ?? "—"}</span>
                   </li>

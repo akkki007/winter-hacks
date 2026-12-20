@@ -155,13 +155,25 @@ button.secondary:hover {
 .intro-body {
   width: 100%;
   max-width: 560px;
-  padding-top: 56px;
+  padding-top: 40px;
   text-align: center;
 }
 
 .intro .wordmark {
   color: var(--andaaz-hero-ink);
-  margin-bottom: 72px;
+  margin-bottom: 30px;
+}
+
+/* The phrase the product is named for, set where the gradient is darkest.
+   It is also what keeps the headline out of the blue: near-black type reads
+   at only 3.9:1 over the mid-blue band, so the headline waits for the white. */
+.phrase {
+  font-family: var(--font-devanagari);
+  font-size: 40px;
+  line-height: 1.25;
+  font-weight: 400;
+  color: var(--andaaz-hero-ink);
+  margin-bottom: 104px;
 }
 
 .intro h1 {
@@ -514,7 +526,12 @@ button.step-time:disabled {
 
 @media (max-width: 640px) {
   .intro-body {
-    padding-top: 40px;
+    padding-top: 32px;
+  }
+
+  .phrase {
+    font-size: 34px;
+    margin-bottom: 92px;
   }
 
   .intro h1 {

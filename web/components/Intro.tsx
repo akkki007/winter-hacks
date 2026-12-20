@@ -18,6 +18,10 @@ export function Intro({ onPick, onSample, error }: Props) {
       <div className="intro-body">
         <p className="wordmark">Andaaz Se</p>
 
+        <p className="phrase" lang="hi" aria-label="Andaaz se, Hindi for by estimation">
+          अंदाज़ से
+        </p>
+
         <h1>
           She never measured anything.
           <br />

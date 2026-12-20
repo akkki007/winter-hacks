@@ -9,6 +9,19 @@ export type JobStage = JobStatus["stage"];
 
 export const POLL_MS = 2000;
 
+/**
+ * How long to wait before re-reading a finished job.
+ *
+ * The playback URL is signed for 15 minutes and the server mints a fresh one
+ * on every ready poll, so the page keeps a slow beat after the recipe lands.
+ * Without it a tab left open through a rehearsal or a round of questions ends
+ * up holding a dead URL, and every replay button silently stops working.
+ */
+export const REFRESH_MS = 10 * 60 * 1000;
+
+/** Dropped requests happen; a run of them means the server is actually gone. */
+export const MAX_POLL_FAILURES = 4;
+
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8002";
 
 export class ApiError extends Error {}
@@ -55,6 +68,26 @@ export function stepStartMs(step: Step, evidence: Evidence[]): number | null {
   const relevant = spoken.length ? spoken : cited;
 
   return relevant.length ? Math.min(...relevant.map((item) => item.startMs)) : null;
+}
+
+/**
+ * Is the page still waiting on this job?
+ *
+ * A ready job without a recipe is a poll that landed mid-write. Treating it
+ * as finished would leave the progress screen up for a job that is already
+ * done, with no way back except starting over.
+ */
+export function isWaiting(job: JobStatus): boolean {
+  if (job.stage === "failed") return false;
+  return job.stage !== "ready" || !job.recipe;
+}
+
+/** When to read the job again, or null to stop. */
+export function nextPollDelay(stage: JobStage, failures: number): number | null {
+  if (failures >= MAX_POLL_FAILURES) return null;
+  if (failures > 0) return POLL_MS * 2 ** failures;
+  if (stage === "failed") return null;
+  return stage === "ready" ? REFRESH_MS : POLL_MS;
 }
 
 export function formatTime(ms: number): string {

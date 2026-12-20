@@ -9,6 +9,7 @@ and replaced, because a boto3 stack trace is not an answer.
 from __future__ import annotations
 
 import logging
+import shutil
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -51,14 +52,29 @@ class JobStore:
         return self._jobs.get(job_id)
 
     def update(self, job_id: UUID, **fields) -> Job | None:
+        """Stage goes last, always.
+
+        A reader on the request thread sees `stage` and `recipe` as separate
+        loads. If `stage` became "ready" first, a poll landing between the two
+        would get a ready job with no recipe, and the client stops polling on
+        the stage alone - so the page would wait for a job that already
+        finished. Writing the payload first closes that window.
+        """
         job = self._jobs.get(job_id)
         if job is None:
             return None
-        stage = fields.get("stage")
-        if stage is not None and stage != job.stage:
-            job.history.append(stage)
+
+        stage = fields.pop("stage", None)
         for name, value in fields.items():
             setattr(job, name, value)
+
+        if stage is not None:
+            if stage == "ready" and job.recipe is None:
+                raise ValueError("a ready job must carry a recipe")
+            if stage != job.stage:
+                job.history.append(stage)
+            job.stage = stage
+
         return job
 
 
@@ -74,6 +90,9 @@ def process(
     compose=generate_recipe,
 ) -> None:
     """Upload, transcribe, look, compose. Every exit leaves the job in a terminal stage."""
+    wav = workdir / f"{job_id}.wav"
+    frame_dir = workdir / str(job_id)
+
     try:
         info = validate_video(video, video.stat().st_size)
 
@@ -83,7 +102,7 @@ def process(
         store.update(job_id, video_key=video_key)
 
         store.update(job_id, stage="transcribing")
-        wav = extract_wav(video, workdir / f"{job_id}.wav")
+        extract_wav(video, wav)
         media.upload(wav, audio_key)
         words = media.transcribe_words(
             job_name=f"andaaz-{job_id}",
@@ -95,7 +114,7 @@ def process(
         utterances = group_utterances(words)
         cues = find_cues(utterances)
         frames = sample_frames(
-            video, plan_frame_times(info.duration_s, [c.at_ms for c in cues]), workdir / str(job_id)
+            video, plan_frame_times(info.duration_s, [c.at_ms for c in cues]), frame_dir
         )
 
         try:
@@ -120,3 +139,8 @@ def process(
     except Exception:  # noqa: BLE001 - never show the cook an internal error
         log.exception("job %s: unexpected failure", job_id)
         store.update(job_id, stage="failed", error=GENERIC_FAILURE)
+    finally:
+        # The clip is already in S3 and the recipe is in memory, so the
+        # working copies are dead weight the moment the job is terminal.
+        wav.unlink(missing_ok=True)
+        shutil.rmtree(frame_dir, ignore_errors=True)

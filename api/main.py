@@ -61,7 +61,10 @@ def launch_pipeline(job_id: UUID, video: Path) -> None:
                 workdir=state.workdir,
             )
         finally:
-            video.unlink(missing_ok=True)
+            # The whole holding directory, not just the clip: create_job makes
+            # a fresh mkdtemp per upload, and an empty one per job is still a
+            # leak over a night of rehearsals.
+            shutil.rmtree(video.parent, ignore_errors=True)
 
     threading.Thread(target=work, daemon=True).start()
 

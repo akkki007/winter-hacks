@@ -139,6 +139,21 @@ class TestValidateRecipe:
         with pytest.raises(RecipeInvalid, match="outside the clip"):
             validate_recipe(good_recipe(), late, duration_ms=60_000)
 
+    def test_tolerates_a_word_ending_a_hair_past_the_container_duration(self) -> None:
+        """ffprobe's container duration and the extracted audio disagree by a
+        few milliseconds, and the job must not die on that rounding."""
+        edge = build_catalog(
+            [
+                utterance("u1", "तेल गरम मसाला", 58_000, 60_040),
+                utterance("u2", "x", 1_000, 2_000),
+            ],
+            [],
+        )
+
+        got = validate_recipe(good_recipe(), edge, duration_ms=60_000)
+
+        assert got.title == "Rogan Josh"
+
     def test_deduplicates_repeated_evidence_ids(self, catalog) -> None:
         raw = good_recipe()
         raw["steps"][0]["evidenceIds"] = ["e1", "e1", "e3", "e3"]

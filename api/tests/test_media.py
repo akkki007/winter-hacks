@@ -47,11 +47,13 @@ class TestValidateVideo:
         with pytest.raises(MediaRejected, match="no audio"):
             validate_video(silent_mp4, size_bytes=silent_mp4.stat().st_size)
 
-    def test_accepts_a_clip_just_inside_the_grace_window(self, tiny_mp4: Path) -> None:
+    def test_accepts_a_clip_just_inside_the_grace_window(
+        self, grace_mp4: Path
+    ) -> None:
         """A nominal 60 s short often probes a little over 60; that must pass."""
-        from media import MAX_DURATION_S, DURATION_GRACE_S
+        info = validate_video(grace_mp4, size_bytes=grace_mp4.stat().st_size)
 
-        assert MAX_DURATION_S + DURATION_GRACE_S >= 60.5
+        assert info.duration_s > 60.0
 
     def test_accepts_the_real_demo_clip(self, demo_clip: Path) -> None:
         info = validate_video(demo_clip, size_bytes=demo_clip.stat().st_size)

@@ -51,6 +51,19 @@ def long_mp4(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture(scope="session")
+def grace_mp4(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A 60.4 s MP4: over the nominal cap, inside the grace window."""
+    path = tmp_path_factory.mktemp("media") / "grace.mp4"
+    _ffmpeg(
+        "-f", "lavfi", "-i", "testsrc=size=160x120:rate=5:duration=60.4",
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=60.4",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast",
+        "-c:a", "aac", "-shortest", str(path),
+    )
+    return path
+
+
+@pytest.fixture(scope="session")
 def not_a_video(tmp_path_factory: pytest.TempPathFactory) -> Path:
     path = tmp_path_factory.mktemp("media") / "notes.txt"
     path.write_text("tel garam masala gosht", encoding="utf-8")
