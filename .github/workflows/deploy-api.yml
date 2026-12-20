@@ -36,17 +36,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+      - name: Install ffmpeg (the tests probe real media with ffprobe)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: uv sync --locked
-      - name: pytest (debug annotations)
-        run: |
-          set +e
-          uv run --locked pytest -q --tb=short > ../pytest.out 2>&1
-          rc=$?
-          if [ $rc -ne 0 ]; then
-            msg=$(tail -n 45 ../pytest.out | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
-            echo "::error title=pytest failed::$msg"
-          fi
-          exit $rc
+      - run: uv run --locked pytest
 
   deploy:
     needs: test
