@@ -1,6 +1,29 @@
 import pytest
 
-from transcribe import TranscriptionFailed, parse_words
+from transcribe import MediaStore, TranscriptionFailed, parse_words
+
+
+class TestPlaybackUrl:
+    """A presigned URL on the global S3 host 400s for a bucket outside
+    us-east-1: the redirect to the regional host drops the signature. It has
+    to be signed against the regional endpoint in the first place."""
+
+    @pytest.fixture
+    def store(self, monkeypatch) -> MediaStore:
+        monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
+        monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
+        return MediaStore(bucket="andaaz-demo", region="ap-south-1")
+
+    def test_signs_against_the_regional_endpoint(self, store: MediaStore) -> None:
+        url = store.playback_url("jobs/x/source.mp4")
+
+        assert "s3.ap-south-1.amazonaws.com" in url
+
+    def test_signs_with_sigv4(self, store: MediaStore) -> None:
+        assert "X-Amz-Algorithm=AWS4-HMAC-SHA256" in store.playback_url("k")
+
+    def test_carries_the_requested_lifetime(self, store: MediaStore) -> None:
+        assert "X-Amz-Expires=900" in store.playback_url("k", ttl_seconds=900)
 
 
 def payload(*items: dict) -> dict:

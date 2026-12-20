@@ -26,6 +26,8 @@ from media import SampledFrame
 
 MODEL_TIMEOUT_SECONDS = 90
 MODEL_ATTEMPTS = 2
+# A visual note wider than this is the clip overview, not a note about one step.
+ATTACHABLE_NOTE_MS = 10_000
 
 _FENCE = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$", re.MULTILINE)
 
@@ -267,6 +269,8 @@ def validate_recipe(
             for item in catalog:
                 if item.kind != "frame" or not item.text:
                     continue
+                if item.end_ms - item.start_ms > ATTACHABLE_NOTE_MS:
+                    continue  # the clip-wide overview overlaps every step, so it describes none
                 if item.start_ms > pin_span[1] or item.end_ms < pin_span[0]:
                     continue
                 if item.id not in cited:
@@ -341,6 +345,9 @@ Write the recipe the cook is describing. Rules:
   those lines covers the same moment as a step, cite its id too, and put what
   it says a cook could check into "visualCue", in your own words. If no shown
   line covers that step, leave "visualCue" null.
+- Write "title", every ingredient "name" and every "question" in English, the
+  way a cook who does not read Hindi would need them ("Mutton", "Yogurt",
+  "Ratanjot"). Only "quote" stays in Hindi.
 - Amounts: if the cook states one, record it. If the cook never says how much
   (very common - "thoda sa", "khoob", or no amount at all), leave "amount"
   null and write a short "question" on that ingredient asking the cook for it.
@@ -360,8 +367,13 @@ _LOOK = """These frames are {span} from a home cooking video, in order.
 
 In ONE sentence, say what is being done to the food and what it looks like
 right now: the colour, how thick or dry it is, what is going into the pan.
-Describe only what you can actually see. If the frames show a person talking
-and no food, say exactly: "No cooking visible."
+
+Describe only the food and the hands. These clips carry burned-in subtitles -
+ignore any text on screen completely, and never repeat or mention it. Report
+what the pan shows, not what the captions say.
+
+If the frames show a person talking and no food, say exactly:
+"No cooking visible."
 """
 
 
@@ -455,8 +467,8 @@ def describe_frames(
 _CLOSING = """Now write the recipe as JSON only.
 
 Reminders, because they are the ones that get dropped:
-- "instruction" in English; "quote" copied exactly from a speech line above,
-  in Hindi script, never translated.
+- Title, ingredient names, instructions and questions all in English. Only
+  "quote" is Hindi, copied exactly from a speech line above, never translated.
 - Every step cites at least one speech id, plus any shown id covering the
   same moment.
 - Every amount the cook never stated is null, with a question on that

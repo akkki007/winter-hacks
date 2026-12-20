@@ -12,12 +12,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
 from evidence import Word
 
 # A clause ends at a danda or western sentence mark; a comma does not end one.
 _SENTENCE_MARKS = {"।", "॥", ".", "?", "!"}
+
+CONTENT_TYPES = {".mp4": "video/mp4", ".mov": "video/quicktime", ".wav": "audio/wav"}
 
 POLL_SECONDS = 3.0
 POLL_TIMEOUT_SECONDS = 300.0
@@ -74,13 +77,26 @@ class MediaStore:
     region: str
 
     def _s3(self):
-        return boto3.client("s3", region_name=self.region)
+        # Pinned to the regional endpoint and SigV4 on purpose. The default
+        # global host answers a presigned GET for an ap-south-1 bucket with a
+        # redirect, and the signature does not survive it, so playback 400s.
+        return boto3.client(
+            "s3",
+            region_name=self.region,
+            endpoint_url=f"https://s3.{self.region}.amazonaws.com",
+            config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
+        )
 
     def _transcribe(self):
         return boto3.client("transcribe", region_name=self.region)
 
     def upload(self, local: Path, key: str) -> str:
-        self._s3().upload_file(str(local), self.bucket, key)
+        # Without an explicit type S3 serves binary/octet-stream and the
+        # browser downloads the clip instead of playing it.
+        content_type = CONTENT_TYPES.get(local.suffix.lower(), "application/octet-stream")
+        self._s3().upload_file(
+            str(local), self.bucket, key, ExtraArgs={"ContentType": content_type}
+        )
         return f"s3://{self.bucket}/{key}"
 
     def playback_url(self, key: str, ttl_seconds: int = PLAYBACK_URL_TTL_SECONDS) -> str:

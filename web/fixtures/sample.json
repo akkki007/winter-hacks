@@ -1,0 +1,218 @@
+{
+  "stage": "ready",
+  "recipe": {
+    "title": "Kashmiri Rogan Josh",
+    "ingredients": [
+      {
+        "name": "Mutton",
+        "amount": null,
+        "note": null,
+        "question": "How much mutton is needed for this recipe?"
+      },
+      {
+        "name": "Oil",
+        "amount": null,
+        "note": null,
+        "question": "How much oil should be used?"
+      },
+      {
+        "name": "Garam Masala",
+        "amount": null,
+        "note": null,
+        "question": "How much garam masala is required?"
+      },
+      {
+        "name": "Water",
+        "amount": null,
+        "note": null,
+        "question": "How much water should be added?"
+      },
+      {
+        "name": "Yogurt",
+        "amount": null,
+        "note": null,
+        "question": "How much yogurt should be used?"
+      },
+      {
+        "name": "Ratanjot",
+        "amount": null,
+        "note": null,
+        "question": "How much ratanjot is needed?"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "instruction": "Heat oil in a pan and add garam masala.",
+        "quote": "तेल गरम मसाला",
+        "evidenceIds": [
+          "e15",
+          "e11"
+        ],
+        "visualCue": "Mutton is being stirred in a pan with oil and spices.",
+        "question": null
+      },
+      {
+        "id": "s2",
+        "instruction": "Add mutton to the pan and cook it well.",
+        "quote": "गोश को खूब गुन करके",
+        "evidenceIds": [
+          "e16",
+          "e11"
+        ],
+        "visualCue": "Mutton is being stirred in a pan with oil and spices.",
+        "question": null
+      },
+      {
+        "id": "s3",
+        "instruction": "Add water to the pan and let it cook until the water dries up.",
+        "quote": "पानी डाल कर के पकाओगे जब पानी सुख गया",
+        "evidenceIds": [
+          "e17",
+          "e11"
+        ],
+        "visualCue": "A person's hand is adding water to the pan.",
+        "question": null
+      },
+      {
+        "id": "s4",
+        "instruction": "Add yogurt and ratanjot to the pan and cook until the desired red color is achieved.",
+        "quote": "दही टफ का पाउडर डाल के भुना फिर तुमने एंड में रतनजोत को तेल में डाल कर के पकाते रहे लाल",
+        "evidenceIds": [
+          "e18",
+          "e12"
+        ],
+        "visualCue": "Oil is being poured into a pan with black bits in it, then a sieve is used to pour a thick red sauce into another pan.",
+        "question": null
+      },
+      {
+        "id": "s5",
+        "instruction": "Serve the dish with basmati rice.",
+        "quote": "दादा ढना और खाओ मोटे वाले चावल के साथ यहाँ पे तुम्हें बासमती के साथ खिला सकते हैं",
+        "evidenceIds": [
+          "e19",
+          "e13"
+        ],
+        "visualCue": "Oil is being poured into a pan with black bits in it, then a sieve is used to pour a thick red sauce into another pan.",
+        "question": null
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "kind": "speech",
+      "startMs": 159,
+      "endMs": 2059
+    },
+    {
+      "id": "e2",
+      "kind": "speech",
+      "startMs": 2250,
+      "endMs": 6090
+    },
+    {
+      "id": "e3",
+      "kind": "speech",
+      "startMs": 7440,
+      "endMs": 8930
+    },
+    {
+      "id": "e4",
+      "kind": "speech",
+      "startMs": 9000,
+      "endMs": 20959
+    },
+    {
+      "id": "e5",
+      "kind": "speech",
+      "startMs": 20959,
+      "endMs": 24510
+    },
+    {
+      "id": "e6",
+      "kind": "speech",
+      "startMs": 24520,
+      "endMs": 36474
+    },
+    {
+      "id": "e7",
+      "kind": "speech",
+      "startMs": 36474,
+      "endMs": 43354
+    },
+    {
+      "id": "e8",
+      "kind": "speech",
+      "startMs": 43514,
+      "endMs": 44865
+    },
+    {
+      "id": "e9",
+      "kind": "speech",
+      "startMs": 44965,
+      "endMs": 53134
+    },
+    {
+      "id": "e10",
+      "kind": "speech",
+      "startMs": 53395,
+      "endMs": 57665
+    },
+    {
+      "id": "e11",
+      "kind": "frame",
+      "startMs": 23920,
+      "endMs": 27920
+    },
+    {
+      "id": "e12",
+      "kind": "frame",
+      "startMs": 26520,
+      "endMs": 30520
+    },
+    {
+      "id": "e13",
+      "kind": "frame",
+      "startMs": 34474,
+      "endMs": 38474
+    },
+    {
+      "id": "e14",
+      "kind": "frame",
+      "startMs": 0,
+      "endMs": 50000
+    },
+    {
+      "id": "e15",
+      "kind": "speech",
+      "startMs": 24520,
+      "endMs": 25520
+    },
+    {
+      "id": "e16",
+      "kind": "speech",
+      "startMs": 25520,
+      "endMs": 26879
+    },
+    {
+      "id": "e17",
+      "kind": "speech",
+      "startMs": 26879,
+      "endMs": 29520
+    },
+    {
+      "id": "e18",
+      "kind": "speech",
+      "startMs": 30110,
+      "endMs": 36474
+    },
+    {
+      "id": "e19",
+      "kind": "speech",
+      "startMs": 37994,
+      "endMs": 43354
+    }
+  ],
+  "playbackUrl": "/sample.mp4"
+}

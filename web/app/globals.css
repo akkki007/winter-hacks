@@ -1,5 +1,14 @@
 :root {
   --font-inter: "Inter Variable";
+  --font-devanagari: "Noto Sans Devanagari Variable", "Nirmala UI", sans-serif;
+
+  /* The one warm note in a cool system, and it has exactly one job: the
+     amounts only the cook can supply. Madder red, after the ratanjot that
+     gives Rogan Josh its colour. */
+  --andaaz-ask: #8c2f39;
+  --andaaz-ask-wash: #fdf6f6;
+  --andaaz-ask-line: #e8d2d4;
+
   color-scheme: light;
 }
 
@@ -7,55 +16,526 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
-  padding: var(--andaaz-page-padding);
+  padding: 0;
+}
+
+body {
   color: var(--andaaz-ink);
   background: var(--andaaz-canvas);
   font-family: var(--andaaz-font-body);
   font-size: var(--andaaz-body-font-size);
   line-height: var(--andaaz-body-line-height);
+  letter-spacing: var(--andaaz-body-letter-spacing);
+  -webkit-font-smoothing: antialiased;
 }
 
-.shell {
-  max-width: var(--andaaz-card-width);
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: var(--andaaz-focus-ring);
+  outline-offset: var(--andaaz-focus-ring-offset);
+  border-radius: 4px;
+}
+
+/* ---------- shared controls ---------- */
+
+.wordmark {
+  font-family: var(--andaaz-font-brand-stack);
+  font-size: var(--andaaz-brand-font-size);
+  font-weight: var(--andaaz-brand-font-weight);
+  letter-spacing: var(--andaaz-brand-letter-spacing);
+  line-height: var(--andaaz-brand-line-height);
+}
+
+button.primary,
+button.secondary {
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+}
+
+button.primary {
+  height: var(--andaaz-primary-button-height);
+  padding: var(--andaaz-primary-button-padding);
+  border-radius: var(--andaaz-primary-button-radius);
+  color: var(--andaaz-primary-button-ink);
+  background: var(--andaaz-primary-button-gradient);
+  box-shadow: var(--andaaz-primary-button-shadow);
+  font-size: var(--andaaz-primary-button-font-size);
+  font-weight: var(--andaaz-primary-button-font-weight);
+  letter-spacing: var(--andaaz-primary-button-letter-spacing);
+  transition: var(--andaaz-primary-button-transition);
+}
+
+button.primary:hover {
+  filter: var(--andaaz-primary-button-hover);
+}
+
+button.primary:active {
+  transform: var(--andaaz-primary-button-press);
+  box-shadow: var(--andaaz-primary-button-active-shadow);
+}
+
+button.secondary {
+  height: var(--andaaz-secondary-button-height);
+  padding: 0 12px;
+  border-radius: var(--andaaz-secondary-button-radius);
+  color: var(--andaaz-secondary-button-ink);
+  background: var(--andaaz-canvas);
+  box-shadow: var(--andaaz-secondary-button-shadow);
+  font-size: var(--andaaz-secondary-button-font-size);
+  font-weight: var(--andaaz-secondary-button-font-weight);
+  letter-spacing: var(--andaaz-secondary-button-letter-spacing);
+  transition: var(--andaaz-secondary-button-transition);
+}
+
+button.secondary:hover {
+  box-shadow: var(--andaaz-secondary-button-hover-shadow);
+}
+
+.note {
+  color: var(--andaaz-ink-muted);
+  font-size: var(--andaaz-caption-font-size);
+  line-height: var(--andaaz-caption-line-height);
+  letter-spacing: var(--andaaz-caption-letter-spacing);
+}
+
+.error {
+  margin-top: 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--andaaz-ask-line);
+  border-radius: var(--andaaz-cue-card-radius);
+  background: var(--andaaz-ask-wash);
+  color: var(--andaaz-ask);
+  text-align: left;
+}
+
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- intro ---------- */
+
+.intro {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: start center;
+  padding: 0 16px 80px;
+  isolation: isolate;
+}
+
+.intro-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--andaaz-hero-gradient-height);
+  background: var(--andaaz-hero-gradient);
+  z-index: -1;
+}
+
+.intro-body {
+  width: 100%;
+  max-width: 560px;
+  padding-top: 56px;
+  text-align: center;
+}
+
+.intro .wordmark {
+  color: var(--andaaz-hero-ink);
+  margin-bottom: 72px;
+}
+
+.intro h1 {
+  font-size: 34px;
+  line-height: 1.16;
+  font-weight: var(--andaaz-headline-font-weight);
+  letter-spacing: var(--andaaz-headline-letter-spacing);
+  font-variation-settings: var(--andaaz-headline-axes);
+  color: var(--andaaz-heading-ink);
+  text-wrap: balance;
+}
+
+.intro .lead {
+  max-width: 44ch;
+  margin: 20px auto 0;
+  color: var(--andaaz-ink-secondary);
+  font-size: var(--andaaz-lead-font-size);
+  line-height: var(--andaaz-lead-line-height);
+  letter-spacing: var(--andaaz-lead-letter-spacing);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  margin: 32px 0 14px;
+  flex-wrap: wrap;
+}
+
+/* ---------- progress ---------- */
+
+.progress {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 48px 16px;
+  text-align: center;
+}
+
+.progress h2 {
+  font-size: var(--andaaz-section-title-font-size);
+  line-height: var(--andaaz-section-title-line-height);
+  font-weight: var(--andaaz-section-title-font-weight);
+  letter-spacing: var(--andaaz-section-title-letter-spacing);
+}
+
+.stages {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+
+.stages li {
+  display: grid;
+  grid-template-columns: 10px auto;
+  align-items: center;
+  gap: 12px;
+  color: var(--andaaz-ink-muted);
+}
+
+.stages li[data-state="done"] {
+  color: var(--andaaz-ink-secondary);
+}
+
+.stages li[data-state="now"] {
+  color: var(--andaaz-ink);
+}
+
+.stage-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--andaaz-line);
+}
+
+.stages li[data-state="done"] .stage-dot {
+  background: var(--andaaz-ink-muted);
+}
+
+.stages li[data-state="now"] .stage-dot {
+  background: var(--andaaz-button-face);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stages li[data-state="now"] .stage-dot {
+    animation: breathe 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 7px rgba(59, 130, 246, 0.08);
+  }
+}
+
+/* ---------- recipe ---------- */
+
+.recipe {
+  max-width: 1040px;
   margin-inline: auto;
-  padding: 48px var(--andaaz-gutter);
+  padding: 20px 20px 96px;
+}
+
+.recipe-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--andaaz-footer-line);
+}
+
+.recipe-grid {
+  display: grid;
+  gap: 40px;
+  padding-top: 32px;
+}
+
+@media (min-width: 900px) {
+  .recipe-grid {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+.stage-pane {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+}
+
+.player-frame {
   border-radius: var(--andaaz-card-radius);
+  overflow: hidden;
   background: var(--andaaz-surface);
   box-shadow: var(--andaaz-card-shadow);
+  display: grid;
 }
 
-h1 {
-  margin: 0;
+.player-frame video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: #0b1020;
+}
+
+.player-empty {
+  padding: 28px 22px;
+  color: var(--andaaz-ink-secondary);
+}
+
+.recipe-body h1 {
   font-size: var(--andaaz-headline-font-size);
   line-height: var(--andaaz-headline-line-height);
   font-weight: var(--andaaz-headline-font-weight);
   letter-spacing: var(--andaaz-headline-letter-spacing);
+  font-variation-settings: var(--andaaz-headline-axes);
+  color: var(--andaaz-heading-ink);
 }
 
-.status {
-  width: fit-content;
-  margin: 24px 0 0;
-  padding: 4px 12px;
-  border: 1px solid var(--andaaz-line);
-  border-radius: var(--andaaz-cue-card-radius);
+.recipe-body h2 {
+  font-size: var(--andaaz-section-title-font-size);
+  line-height: var(--andaaz-section-title-line-height);
+  font-weight: var(--andaaz-section-title-font-weight);
+  letter-spacing: var(--andaaz-section-title-letter-spacing);
+  font-variation-settings: var(--andaaz-section-title-axes);
+  color: var(--andaaz-heading-ink);
+}
+
+.asks,
+.knowns,
+.steps {
+  margin-top: 40px;
+}
+
+/* ---------- the amounts she never gave ---------- */
+
+.asks-why {
+  max-width: 54ch;
+  margin-top: 8px;
   color: var(--andaaz-ink-secondary);
+}
+
+.ask-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.ask-list li {
+  padding: 14px 16px;
+  border: 1px solid var(--andaaz-ask-line);
+  border-radius: var(--andaaz-cue-card-radius);
+  background: var(--andaaz-ask-wash);
+}
+
+.ask-list li[data-answered="yes"] {
+  border-color: var(--andaaz-line);
+  background: var(--andaaz-surface);
+}
+
+.ask-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ask-name {
+  color: var(--andaaz-emphasis-ink);
+  font-weight: 500;
+}
+
+.ask-amount {
+  color: var(--andaaz-ask);
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-list li[data-answered="yes"] .ask-amount {
+  color: var(--andaaz-ink);
+}
+
+.ask-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ask-field span {
+  color: var(--andaaz-ink-secondary);
+  font-size: var(--andaaz-caption-font-size);
+  line-height: var(--andaaz-caption-line-height);
+}
+
+.ask-field input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--andaaz-line);
+  border-radius: var(--andaaz-secondary-button-radius);
+  background: var(--andaaz-canvas);
+  color: inherit;
+  font: inherit;
+}
+
+/* ---------- amounts she did give ---------- */
+
+.knowns ul {
+  display: grid;
+  gap: 1px;
+  margin-top: 14px;
+  background: var(--andaaz-cue-divider);
+  border-block: 1px solid var(--andaaz-cue-divider);
+}
+
+.knowns li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 2px;
   background: var(--andaaz-canvas);
 }
 
+.known-amount {
+  color: var(--andaaz-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the steps, on a spine of time ---------- */
+
+.steps ol {
+  margin-top: 18px;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 18px;
+  padding: 22px 0;
+  border-top: 1px solid var(--andaaz-footer-line);
+}
+
+.steps li:last-child {
+  border-bottom: 1px solid var(--andaaz-footer-line);
+}
+
+.step-time {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--andaaz-ink-muted);
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+button.step-time:hover:not(:disabled) {
+  color: var(--andaaz-button-face);
+}
+
+button.step-time:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.steps li[data-playing="yes"] .step-time {
+  color: var(--andaaz-button-face);
+  font-weight: 500;
+}
+
+.said {
+  font-family: var(--font-devanagari);
+  font-size: 19px;
+  line-height: 1.62;
+  color: var(--andaaz-heading-ink);
+  text-wrap: pretty;
+}
+
+.meant {
+  margin-top: 8px;
+  color: var(--andaaz-ink-secondary);
+  max-width: 62ch;
+}
+
+.seen {
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 2px solid var(--andaaz-line);
+  color: var(--andaaz-ink-muted);
+  max-width: 60ch;
+}
+
+.seen-tag {
+  color: var(--andaaz-ink-secondary);
+  margin-right: 8px;
+}
+
+.seen-tag::after {
+  content: ":";
+}
+
+.step-ask {
+  margin-top: 12px;
+  color: var(--andaaz-ask);
+}
+
 @media (max-width: 640px) {
-  body {
-    padding: var(--andaaz-mobile-page-padding);
+  .intro-body {
+    padding-top: 40px;
   }
 
-  .shell {
-    padding: 32px var(--andaaz-mobile-gutter);
-    border-radius: var(--andaaz-mobile-card-radius);
-  }
-
-  h1 {
+  .intro h1 {
     font-size: var(--andaaz-mobile-headline-font-size);
     line-height: var(--andaaz-mobile-headline-line-height);
+  }
+
+  .recipe {
+    padding: 16px 16px 72px;
+  }
+
+  .stage-pane {
+    position: static;
+  }
+
+  .player-frame video {
+    aspect-ratio: 16 / 10;
+  }
+
+  .steps li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
   }
 }

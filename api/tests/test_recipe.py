@@ -262,6 +262,28 @@ class TestAttachingWhatTheFramesShow:
 
         assert "e2" in got.steps[0].evidenceIds
 
+    def test_ignores_a_note_that_spans_the_whole_clip(self) -> None:
+        """The overview note overlaps every step, so it describes none of them."""
+        broad = build_catalog(
+            [
+                Utterance(
+                    id="u1",
+                    text="तेल गरम मसाला",
+                    start_ms=1_000,
+                    end_ms=2_200,
+                    words=(Word(text="तेल गरम मसाला", start_ms=1_000, end_ms=2_200),),
+                )
+            ],
+            [],
+            [Observation(start_ms=0, end_ms=50_000, note="A dish is cooked and served.")],
+        )
+        raw = good_recipe()
+        raw["steps"][0]["evidenceIds"] = ["e1"]
+
+        got = _validate(raw, broad, duration_ms=60_000).recipe
+
+        assert got.steps[0].visualCue is None
+
     def test_leaves_a_step_alone_when_no_observation_covers_it(self) -> None:
         far = build_catalog(
             [
