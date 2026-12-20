@@ -38,14 +38,23 @@ export async function readJob(jobId: string): Promise<JobStatus> {
   return (await response.json()) as JobStatus;
 }
 
-/** The earliest moment a step's evidence points at: where the player should land. */
+/**
+ * Where the player should land for a step.
+ *
+ * Speech wins over frames. A step's speech evidence is pinned to the words of
+ * its own quote, while its frame note covers a few seconds either side, so
+ * taking the earliest of everything would drag every step back to the start
+ * of that window and undo the pinning.
+ */
 export function stepStartMs(step: Step, evidence: Evidence[]): number | null {
-  const times = step.evidenceIds
+  const cited = step.evidenceIds
     .map((id) => evidence.find((item) => item.id === id))
-    .filter((item): item is Evidence => Boolean(item))
-    .map((item) => item.startMs);
+    .filter((item): item is Evidence => Boolean(item));
 
-  return times.length ? Math.min(...times) : null;
+  const spoken = cited.filter((item) => item.kind === "speech");
+  const relevant = spoken.length ? spoken : cited;
+
+  return relevant.length ? Math.min(...relevant.map((item) => item.startMs)) : null;
 }
 
 export function formatTime(ms: number): string {

@@ -7,7 +7,7 @@
         "name": "Mutton",
         "amount": null,
         "note": null,
-        "question": "How much mutton is needed for this recipe?"
+        "question": "How much mutton is needed for the dish?"
       },
       {
         "name": "Oil",
@@ -49,7 +49,7 @@
           "e15",
           "e11"
         ],
-        "visualCue": "Mutton is being stirred in a pan with oil and spices.",
+        "visualCue": "Oil is being poured into a pan with black bits in it.",
         "question": null
       },
       {
@@ -76,24 +76,34 @@
       },
       {
         "id": "s4",
-        "instruction": "Add yogurt and ratanjot to the pan and cook until the desired red color is achieved.",
-        "quote": "दही टफ का पाउडर डाल के भुना फिर तुमने एंड में रतनजोत को तेल में डाल कर के पकाते रहे लाल",
+        "instruction": "Add yogurt to the pan and cook it.",
+        "quote": "दही टफ का पाउडर डाल के भुना",
         "evidenceIds": [
           "e18",
           "e12"
         ],
-        "visualCue": "Oil is being poured into a pan with black bits in it, then a sieve is used to pour a thick red sauce into another pan.",
+        "visualCue": "At 26.5s, the pan shows a mixture of meat and green liquid. At 27.9s, a person's hand is adding water to the pan.",
         "question": null
       },
       {
         "id": "s5",
-        "instruction": "Serve the dish with basmati rice.",
-        "quote": "दादा ढना और खाओ मोटे वाले चावल के साथ यहाँ पे तुम्हें बासमती के साथ खिला सकते हैं",
+        "instruction": "Finally, add ratanjot to the pan and cook until the dish turns red.",
+        "quote": "रतनजोत को तेल में डाल कर के पकाते रहे लाल",
         "evidenceIds": [
           "e19",
           "e13"
         ],
-        "visualCue": "Oil is being poured into a pan with black bits in it, then a sieve is used to pour a thick red sauce into another pan.",
+        "visualCue": "Oil is being poured into a pan with black bits in it, then a sauce is being poured into a pan with meat and vegetables.",
+        "question": null
+      },
+      {
+        "id": "s6",
+        "instruction": "Serve the dish with basmati rice.",
+        "quote": "मोटे वाले चावल के साथ यहाँ पे तुम्हें बासमती के साथ खिला सकते हैं",
+        "evidenceIds": [
+          "e20"
+        ],
+        "visualCue": null,
         "question": null
       }
     ]
@@ -205,14 +215,21 @@
       "id": "e18",
       "kind": "speech",
       "startMs": 30110,
-      "endMs": 36474
+      "endMs": 32240
     },
     {
       "id": "e19",
       "kind": "speech",
-      "startMs": 37994,
+      "startMs": 33275,
+      "endMs": 36474
+    },
+    {
+      "id": "e20",
+      "kind": "speech",
+      "startMs": 39834,
       "endMs": 43354
     }
   ],
-  "playbackUrl": "/sample.mp4"
+  "playbackUrl": "/sample.mp4",
+  "error": null
 }
