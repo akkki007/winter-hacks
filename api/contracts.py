@@ -14,6 +14,10 @@ class Ingredient(BaseModel):
     name: str
     amount: str | None
     note: str | None = None
+    # Amounts live on ingredients, so the question about an unclear amount has
+    # to live here too; a blank amount with no way to ask about it would leave
+    # the cook stuck. Steps keep their own question for unclear technique.
+    question: str | None = None
 
 
 class Step(BaseModel):
