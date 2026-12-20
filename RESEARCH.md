@@ -2,7 +2,7 @@
 
 ## What similar products already do
 
-| Product | First-party description | Implication for Andaaz Se |
+| Product | First-party description | Implication for ClipCook |
 | --- | --- | --- |
 | ReciMe | Imports recipes from Instagram, TikTok, YouTube, screenshots, and handwritten recipe photos. [Product site](https://recime.app/) | Recipe extraction from video or family material is already familiar. Demo a private kitchen recording where what you see changes the recipe. |
 | Samsung Food | Saves recipes from websites into a digital recipe box. [Product site](https://www.samsungfood.com/) | A polished recipe card is table stakes. The key interaction is replaying the exact action behind a cooking cue. |

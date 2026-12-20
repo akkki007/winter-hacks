@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Andaaz Se API",
+    "title": "ClipCook API",
     "version": "0.1.0"
   },
   "paths": {

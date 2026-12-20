@@ -1,138 +1,79 @@
-/* Andaaz Se tokens traced to reference revision 3b456fb73a2c8e2f4595976d9a63c09c50d944b8. */
+/*
+ * ClipCook design tokens.
+ *
+ * A home kitchen in daylight: cream paper, espresso ink, clay for structure and
+ * action, and steel for quiet surfaces. Two spice accents only ever carry
+ * meaning: haldi (turmeric) marks an amount given by eye, and chili marks an
+ * error. Nothing decorative uses the accents.
+ */
 :root {
-  /* Color */
-  --andaaz-ink: #171717;
-  --andaaz-ink-secondary: #444446;
-  --andaaz-ink-muted: #78787a;
-  --andaaz-line: #ebebeb;
-  --andaaz-surface: #f7f7f7;
-  --andaaz-canvas: #ffffff;
-  --andaaz-heading-ink: #1c1c1e;
-  --andaaz-emphasis-ink: #2a2a2c;
-  --andaaz-cue-divider: #ececec;
-  --andaaz-hero-ink: #ffffff;
-  --andaaz-hero-ink-secondary: #b9dbff;
-  --andaaz-footer-line: #efefef;
+  /* ---------- colour: paper and ink ---------- */
+  --cc-paper: #fbf6ee;
+  --cc-paper-2: #f5ecdf;
+  --cc-paper-3: #ecdfcc;
+  --cc-surface: #fffdf9;
+  --cc-line: #ece1d1;
+  --cc-line-strong: #dbcbb5;
+  --cc-ink: #2a1c14;
+  --cc-ink-2: #43312a;
+  --cc-muted: #6c5a4e;
+  --cc-faint: #9a887a;
 
-  /* Typography */
-  --andaaz-font-body: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --andaaz-font-brand-stack: var(--font-brand), var(--font-inter), sans-serif;
-  --andaaz-brand-font-size: 19.5px;
-  --andaaz-brand-line-height: 1;
-  --andaaz-brand-font-weight: 600;
-  --andaaz-brand-letter-spacing: -0.02em;
-  --andaaz-headline-font-size: 28px;
-  --andaaz-headline-line-height: 31.3px;
-  --andaaz-headline-font-weight: 400;
-  --andaaz-headline-letter-spacing: -0.041em;
-  --andaaz-headline-axes: "opsz" 32;
-  --andaaz-section-title-font-size: 20px;
-  --andaaz-section-title-line-height: 26px;
-  --andaaz-section-title-font-weight: 400;
-  --andaaz-section-title-letter-spacing: -0.014em;
-  --andaaz-section-title-axes: "opsz" 28;
-  --andaaz-lead-font-size: 15px;
-  --andaaz-lead-line-height: 22.7px;
-  --andaaz-lead-letter-spacing: -0.0087em;
-  --andaaz-body-font-size: 14px;
-  --andaaz-body-line-height: 22.7px;
-  --andaaz-body-letter-spacing: -0.0085em;
-  --andaaz-caption-font-size: 10.5px;
-  --andaaz-caption-line-height: 16px;
-  --andaaz-caption-letter-spacing: 0.006em;
-  --andaaz-metric-font-size: 28px;
-  --andaaz-metric-line-height: 36px;
-  --andaaz-metric-font-weight: 450;
-  --andaaz-metric-letter-spacing: -0.011em;
-  --andaaz-metric-axes: "opsz" 32;
-  --andaaz-primary-button-font-size: 12px;
-  --andaaz-primary-button-font-weight: 500;
-  --andaaz-primary-button-letter-spacing: 0.005em;
-  --andaaz-secondary-button-font-size: 11.5px;
-  --andaaz-secondary-button-font-weight: 500;
-  --andaaz-secondary-button-letter-spacing: 0.0075em;
-  --andaaz-normal-font-weight: 400;
+  /* ---------- colour: clay, for structure and action ---------- */
+  --cc-clay: #b0492a;
+  --cc-clay-2: #923a20;
+  --cc-clay-deep: #5f2614;
+  --cc-ember: #d9784a;
+  --cc-peach: #f1c7ae;
+  --cc-clay-wash: #fbebe1;
+  --cc-night: #2a1912;
+  --cc-night-2: #3a251b;
 
-  /* Layout and surfaces */
-  --andaaz-card-width: 600px;
-  --andaaz-gutter: 70.6px;
-  --andaaz-mobile-gutter: 24px;
-  --andaaz-page-padding: 86px 16px 107px;
-  --andaaz-mobile-page-padding: 24px 12px 48px;
-  --andaaz-card-radius: 20px;
-  --andaaz-mobile-card-radius: 16px;
-  --andaaz-card-shadow: 0 0 0 1px rgba(0, 0, 0, 0.055),
-    0 1px 2px rgba(0, 0, 0, 0.03),
-    0 6px 16px -8px rgba(0, 0, 0, 0.06);
-  --andaaz-cue-card-radius: 14px;
-  --andaaz-cue-card-shadow: 0 0 0 1px rgba(0, 0, 0, 0.025),
-    0 1px 3px rgba(0, 0, 0, 0.05),
-    0 4px 12px -2px rgba(0, 0, 0, 0.05);
-  --andaaz-cue-card-padding: 18.8px 22px 0;
-  --andaaz-mobile-headline-font-size: 24px;
-  --andaaz-mobile-headline-line-height: 28px;
+  /* ---------- colour: steel, for the tin and quiet chrome ---------- */
+  --cc-steel: #c9c5bf;
+  --cc-steel-2: #a39e97;
 
-  /* Gradients */
-  --andaaz-hero-gradient: radial-gradient(58% 70px at 50% 262px, #ffffff 0%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0) 100%),
-    radial-gradient(52% 36px at 50% 212px, rgba(236, 232, 255, 0.9) 0%, rgba(236, 232, 255, 0) 100%),
-    radial-gradient(48% 64px at 50% 128px, rgba(48, 116, 255, 0.85) 0%, rgba(48, 116, 255, 0) 100%),
-    linear-gradient(
-      180deg,
-      #060e21 0px,
-      #060e21 47px,
-      #0a1d47 52px,
-      #082866 69px,
-      #08368c 86px,
-      #0b43b3 103px,
-      #0c50da 120px,
-      #2665e6 138px,
-      #497dea 155px,
-      #6a93eb 172px,
-      #92b0ee 189px,
-      #bdcff7 207px,
-      #e6ecf8 224px,
-      #fbfbf9 241px,
-      #f9f9f9 258px,
-      #f7f7f7 300px
-    );
-  --andaaz-hero-gradient-height: 340px;
-  --andaaz-cue-glow: radial-gradient(40% 45% at 30% 55%, rgba(255, 170, 190, 0.45), rgba(255, 170, 190, 0) 100%),
-    radial-gradient(40% 40% at 55% 30%, rgba(190, 170, 255, 0.5), rgba(190, 170, 255, 0) 100%),
-    radial-gradient(35% 40% at 80% 25%, rgba(150, 200, 255, 0.45), rgba(150, 200, 255, 0) 100%);
-  --andaaz-cue-glow-filter: blur(14px);
-  --andaaz-cue-glow-opacity: 0.55;
+  /* ---------- colour: spice accents, meaning only ---------- */
+  --cc-turmeric: #e2a11c;
+  --cc-turmeric-ink: #7a5200;
+  --cc-turmeric-wash: #fdf1d2;
+  --cc-chili: #a8232e;
+  --cc-chili-wash: #fdecec;
 
-  /* Control geometry and states */
-  --andaaz-button-face: #3b82f6;
-  --andaaz-button-edge: #306bca;
-  --andaaz-button-lip: #2a5cb3;
-  --andaaz-primary-button-ink: #ffffff;
-  --andaaz-secondary-button-ink: #1d1d1f;
-  --andaaz-primary-button-radius: 9px;
-  --andaaz-secondary-button-radius: 6px;
-  --andaaz-primary-button-height: 34px;
-  --andaaz-secondary-button-height: 30px;
-  --andaaz-primary-button-padding: 0 12px 2.5px 14px;
-  --andaaz-primary-button-gap: 9px;
-  --andaaz-primary-button-gradient: linear-gradient(180deg, #5393f8 0px, var(--andaaz-button-face) 5px);
-  --andaaz-primary-button-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -3px 0 var(--andaaz-button-lip),
-    inset 0 -4.5px 1.5px rgba(36, 92, 190, 0.45),
-    0 0 0 4px rgba(10, 10, 10, 0.055),
-    0 1px 2px rgba(17, 45, 105, 0.12);
-  --andaaz-primary-button-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1.5px 0 var(--andaaz-button-lip),
-    0 0 0 4px rgba(10, 10, 10, 0.055);
-  --andaaz-primary-button-press: translateY(1.5px);
-  --andaaz-primary-button-hover: brightness(1.05);
-  --andaaz-primary-button-transition: filter 150ms ease,
-    transform 120ms ease,
-    box-shadow 120ms ease,
-    padding 120ms ease;
-  --andaaz-secondary-button-shadow: 0 0 0 1px rgba(0, 0, 0, 0.075), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --andaaz-secondary-button-hover-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14),
-    0 2px 4px rgba(0, 0, 0, 0.07);
-  --andaaz-secondary-button-transition: box-shadow 150ms ease;
-  --andaaz-focus-ring: 2px solid #2c78f6;
-  --andaaz-focus-ring-offset: 2px;
+  /* ---------- type ---------- */
+  --cc-font-sans: "Instrument Sans Variable", "Instrument Sans", "Noto Sans Devanagari",
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cc-font-serif: "Young Serif", "Noto Sans Devanagari", ui-serif, Georgia, "Times New Roman", serif;
+  --cc-font-deva: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;
+
+  --cc-text-xs: 12px;
+  --cc-text-sm: 14px;
+  --cc-text-md: 16px;
+  --cc-text-lg: 18px;
+  --cc-display: clamp(40px, 4.6vw, 62px);
+  --cc-title: clamp(30px, 3.3vw, 44px);
+
+  /* ---------- shape ---------- */
+  --cc-r-xs: 6px;
+  --cc-r-sm: 10px;
+  --cc-r-md: 14px;
+  --cc-r-lg: 20px;
+  --cc-r-xl: 28px;
+  --cc-r-pill: 999px;
+
+  --cc-shadow-1: 0 1px 2px rgb(42 28 20 / 0.06);
+  --cc-shadow-2: 0 1px 2px rgb(42 28 20 / 0.05), 0 12px 28px -12px rgb(42 28 20 / 0.2);
+  --cc-shadow-3: 0 2px 6px rgb(42 28 20 / 0.06), 0 30px 60px -22px rgb(42 28 20 / 0.34);
+
+  /* ---------- layout ---------- */
+  --cc-max: 1160px;
+  --cc-gutter: clamp(20px, 4vw, 40px);
+  --cc-hit: 44px;
+
+  /* ---------- motion ---------- */
+  --cc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --cc-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --cc-fast: 160ms;
+  --cc-mid: 320ms;
+  --cc-slow: 700ms;
 }

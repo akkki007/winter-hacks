@@ -1,11 +1,11 @@
-# Andaaz Se
+# ClipCook
 
 Turn a family cooking video into a recipe a first-timer can follow, without
 flattening the cook's judgment into numbers she never gave.
 
 Indian home cooking is taught *andaaz se* — by estimation. "Thoda sa." "Khoob
 gun karke." "Jab paani sukh gaya." None of it is a measurement, and all of it
-is the recipe. Andaaz Se reads a minute of that, writes the steps down in her
+is the recipe. ClipCook reads a minute of that, writes the steps down in her
 own words, points each one at the second she said it, and asks her for the
 amounts the recording cannot show.
 
