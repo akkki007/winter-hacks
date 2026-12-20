@@ -71,7 +71,7 @@ def launch_pipeline(job_id: UUID, video: Path) -> None:
 
 state = State(launch=launch_pipeline)
 
-app = FastAPI(title="Andaaz Se API")
+app = FastAPI(title="ClipCook API")
 app.add_middleware(
     CORSMiddleware,
     # WEB_ORIGIN may list several origins, comma-separated.

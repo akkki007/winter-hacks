@@ -181,13 +181,13 @@ export async function buildRecipePdf({ recipe, photo, personalised, mine }: PdfI
   const page = new Page(doc);
   const mineSet = new Set(mine);
 
-  doc.setProperties({ title: latin(recipe.title), creator: "Andaaz Se" });
+  doc.setProperties({ title: latin(recipe.title), creator: "ClipCook" });
 
   /* ----- header ----- */
   doc.setFont("helvetica", "bold");
   doc.setFontSize(17);
   doc.setTextColor(0, 0, 0);
-  doc.text("Andaaz Se", M, 19);
+  doc.text("ClipCook", M, 19);
   page.y = 25;
   page.rule(0.7);
 
@@ -362,7 +362,7 @@ export async function buildRecipePdf({ recipe, photo, personalised, mine }: PdfI
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(90, 90, 90);
-  doc.text("Made with Andaaz Se from a family cooking video.", M, page.y + 10);
+  doc.text("Made with ClipCook from a family cooking video.", M, page.y + 10);
   doc.setTextColor(0, 0, 0);
 
   const label = personalised ? "My version" : "Original recipe";

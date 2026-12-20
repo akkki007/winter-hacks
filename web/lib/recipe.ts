@@ -105,6 +105,8 @@ function defaultStore(): Store | null {
 }
 
 export function storageKey(recipe: Recipe): string {
+  // The prefix predates the ClipCook name. Changing it would orphan every
+  // quantity a cook has already saved in this browser.
   return `andaaz:mine:${recipe.title.trim().toLowerCase()}`;
 }
 

@@ -86,6 +86,13 @@ export default function Home() {
     setUploadError(null);
   }, []);
 
+  // A new screen starts at its top, not wherever the last one was scrolled to.
+  const screen =
+    job?.stage === "ready" && job.recipe ? "recipe" : job && isWaiting(job) ? "wait" : "intro";
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [screen]);
+
   const seek = useCallback((ms: number) => {
     const video = player.current;
     if (!video) return;
