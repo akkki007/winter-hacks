@@ -94,6 +94,8 @@ export interface components {
             amount: string | null;
             /** Note */
             note?: string | null;
+            /** Question */
+            question?: string | null;
         };
         /** JobAccepted */
         JobAccepted: {
