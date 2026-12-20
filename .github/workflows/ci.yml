@@ -21,7 +21,16 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       # ffmpeg and ffprobe ship on ubuntu-latest; the tests generate their own media.
       - run: uv sync --locked
-      - run: uv run --locked pytest
+      - name: pytest (debug annotations)
+        run: |
+          set +e
+          uv run --locked pytest -q --tb=short > ../pytest.out 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            msg=$(tail -n 45 ../pytest.out | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
+            echo "::error title=pytest failed::$msg"
+          fi
+          exit $rc
 
   web:
     runs-on: ubuntu-latest
