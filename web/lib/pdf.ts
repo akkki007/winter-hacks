@@ -137,7 +137,7 @@ class Page {
             doc.addPage();
             y = M;
           }
-          doc.setTextColor(0);
+          doc.setTextColor(0, 0, 0);
           doc.text(token, cursor, y + (first ? lineH * 0.78 : lineH * 0.78));
         }
         first = false;
@@ -149,7 +149,7 @@ class Page {
   }
 
   square(x: number, y: number, size = 1.5) {
-    this.doc.setFillColor(0);
+    this.doc.setFillColor(0, 0, 0);
     this.doc.rect(x, y, size, size, "F");
   }
 }
@@ -186,7 +186,7 @@ export async function buildRecipePdf({ recipe, photo, personalised, mine }: PdfI
   /* ----- header ----- */
   doc.setFont("helvetica", "bold");
   doc.setFontSize(17);
-  doc.setTextColor(0);
+  doc.setTextColor(0, 0, 0);
   doc.text("Andaaz Se", M, 19);
   page.y = 25;
   page.rule(0.7);
@@ -206,16 +206,16 @@ export async function buildRecipePdf({ recipe, photo, personalised, mine }: PdfI
     doc.addImage(photo.dataUrl, photo.format, PAGE_W - M - photoW, heroTop, photoW, photoH);
     photoBottom = heroTop + photoH;
   } else {
-    doc.setFillColor(240);
+    doc.setFillColor(240, 240, 240);
     doc.roundedRect(PAGE_W - M - photoMaxW, heroTop, photoMaxW, 60, 3, 3, "F");
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.setTextColor(120);
+    doc.setTextColor(120, 120, 120);
     doc.text("No photo from this video", PAGE_W - M - photoMaxW / 2, heroTop + 31, { align: "center" });
     photoBottom = heroTop + 60;
   }
 
-  doc.setTextColor(0);
+  doc.setTextColor(0, 0, 0);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(30);
   const titleLines = doc.splitTextToSize(latin(recipe.title) || "Recipe", leftW) as string[];
@@ -251,9 +251,9 @@ export async function buildRecipePdf({ recipe, photo, personalised, mine }: PdfI
     doc.setFontSize(10);
     doc.setTextColor(value ? 0 : 120);
     doc.text(value ?? "Not stated", cx, ly + 5.5);
-    doc.setTextColor(0);
+    doc.setTextColor(0, 0, 0);
     if (i < meta.length - 1) {
-      doc.setDrawColor(0);
+      doc.setDrawColor(0, 0, 0);
       doc.setLineWidth(0.5);
       doc.line(M + (i + 1) * colW + 1, ly - 4, M + (i + 1) * colW + 1, ly + 8);
     }
@@ -283,9 +283,9 @@ export async function buildRecipePdf({ recipe, photo, personalised, mine }: PdfI
     page.ensure(8);
     doc.setFont("helvetica", "italic");
     doc.setFontSize(8.5);
-    doc.setTextColor(90);
+    doc.setTextColor(90, 90, 90);
     doc.text("* Your own quantity. The video did not state it.", M + 6, page.y + 3.5);
-    doc.setTextColor(0);
+    doc.setTextColor(0, 0, 0);
     page.y += 6;
   }
   page.y += 6;
@@ -332,14 +332,14 @@ export async function buildRecipePdf({ recipe, photo, personalised, mine }: PdfI
     height += 3;
     page.ensure(height);
 
-    doc.setDrawColor(150);
+    doc.setDrawColor(150, 150, 150);
     doc.setLineWidth(0.3);
     doc.roundedRect(M, page.y, CONTENT_W, height, 3, 3, "S");
 
     const top = page.y;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(14);
-    doc.setTextColor(0);
+    doc.setTextColor(0, 0, 0);
     doc.text("Tips", inner, top + 9);
     page.y = top + 13;
     for (const tip of tips) {
@@ -357,19 +357,19 @@ export async function buildRecipePdf({ recipe, photo, personalised, mine }: PdfI
   page.y += 9;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12.5);
-  doc.setTextColor(0);
+  doc.setTextColor(0, 0, 0);
   doc.text("Cooked by eye, written down.", M, page.y + 4);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(90);
+  doc.setTextColor(90, 90, 90);
   doc.text("Made with Andaaz Se from a family cooking video.", M, page.y + 10);
-  doc.setTextColor(0);
+  doc.setTextColor(0, 0, 0);
 
   const label = personalised ? "My version" : "Original recipe";
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   const boxW = Math.max(46, doc.getTextWidth(label) + 14);
-  doc.setDrawColor(0);
+  doc.setDrawColor(0, 0, 0);
   doc.setLineWidth(0.5);
   doc.rect(PAGE_W - M - boxW, page.y, boxW, 12);
   doc.text(label, PAGE_W - M - boxW / 2, page.y + 7.6, { align: "center" });
