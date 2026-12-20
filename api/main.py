@@ -74,7 +74,8 @@ state = State(launch=launch_pipeline)
 app = FastAPI(title="Andaaz Se API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.web_origin],
+    # WEB_ORIGIN may list several origins, comma-separated.
+    allow_origins=[o.strip() for o in settings.web_origin.split(",") if o.strip()],
     allow_methods=["GET", "POST"],
 )
 

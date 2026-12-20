@@ -1,0 +1,87 @@
+name: Deploy web to Amplify
+
+# The Amplify app is not connected to GitHub (it serves a static export that
+# is uploaded as a zip), so this workflow is what makes it auto-deploy.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "api/openapi.json"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  AWS_ROLE_ARN: arn:aws:iam::370042934648:role/andaaz-github-deploy
+  BUCKET: andaaz-se-demo-370042934648
+  AMPLIFY_APP_ID: d18mn9volvlbgs
+  AMPLIFY_BRANCH: main
+  API_BASE_URL: https://d81d0h2e2p51r.cloudfront.net
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      # The sample clip and its still are kept out of git on purpose (see
+      # .gitignore), so the site would lose "Try sample" playback without them.
+      - name: Fetch the sample media
+        run: |
+          aws s3 cp "s3://$BUCKET/assets/sample.mp4" public/sample.mp4 --only-show-errors
+          aws s3 cp "s3://$BUCKET/assets/sample-photo.jpg" public/sample-photo.jpg --only-show-errors
+
+      - name: Build the static site
+        env:
+          STATIC_EXPORT: "1"
+          NEXT_PUBLIC_API_BASE_URL: ${{ env.API_BASE_URL }}
+        run: npm run build
+
+      - name: Deploy to Amplify
+        run: |
+          (cd out && zip -qr ../site.zip .)
+          RESP=$(aws amplify create-deployment --app-id "$AMPLIFY_APP_ID" --branch-name "$AMPLIFY_BRANCH" --output json)
+          JOB_ID=$(echo "$RESP" | jq -r .jobId)
+          UPLOAD_URL=$(echo "$RESP" | jq -r .zipUploadUrl)
+          curl -fsS -X PUT -H "Content-Type: application/zip" --data-binary @site.zip "$UPLOAD_URL"
+          aws amplify start-deployment --app-id "$AMPLIFY_APP_ID" --branch-name "$AMPLIFY_BRANCH" --job-id "$JOB_ID" > /dev/null
+
+          for i in $(seq 1 40); do
+            STATUS=$(aws amplify get-job --app-id "$AMPLIFY_APP_ID" --branch-name "$AMPLIFY_BRANCH" --job-id "$JOB_ID" \
+              --query job.summary.status --output text)
+            echo "amplify job $JOB_ID: $STATUS"
+            case "$STATUS" in
+              SUCCEED) exit 0 ;;
+              FAILED|CANCELLED) exit 1 ;;
+            esac
+            sleep 5
+          done
+          echo "timed out waiting for Amplify" >&2
+          exit 1

@@ -1,0 +1,83 @@
+name: Deploy API to EC2
+
+# Push to main that touches the API -> test -> bundle to S3 -> update the EC2
+# instance through SSM -> wait for it to answer. No SSH and no stored AWS keys:
+# the job assumes a role through GitHub's OIDC token.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/deploy/update-api.sh"
+      - ".github/workflows/deploy-api.yml"
+  workflow_dispatch:
+
+# One deploy at a time. Jobs live in the API's memory, so never overlap restarts.
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  AWS_ROLE_ARN: arn:aws:iam::370042934648:role/andaaz-github-deploy
+  BUCKET: andaaz-se-demo-370042934648
+  INSTANCE_ID: i-092f2cce98bfc0373
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run --locked pytest
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload the API bundle
+        run: |
+          git archive --format=tar.gz -o api-bundle.tar.gz HEAD api
+          aws s3 cp api-bundle.tar.gz "s3://$BUCKET/deploy/api-bundle.tar.gz" --only-show-errors
+
+      - name: Update the instance
+        run: |
+          CID=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "deploy ${GITHUB_SHA::7}" \
+            --timeout-seconds 600 \
+            --parameters "$(jq -Rs '{commands: split("\n"), executionTimeout: ["600"]}' .github/deploy/update-api.sh)" \
+            --query Command.CommandId --output text)
+          echo "SSM command $CID"
+
+          # "wait command-executed" gives up after about 100 s; poll for longer ourselves.
+          for i in $(seq 1 60); do
+            STATUS=$(aws ssm get-command-invocation --command-id "$CID" --instance-id "$INSTANCE_ID" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$STATUS" in
+              Success) break ;;
+              Failed|Cancelled|TimedOut) break ;;
+            esac
+            sleep 5
+          done
+
+          aws ssm get-command-invocation --command-id "$CID" --instance-id "$INSTANCE_ID" \
+            --query "{status:Status,out:StandardOutputContent,err:StandardErrorContent}" --output json \
+            | jq -r '"status: \(.status)\n--- stdout\n\(.out)\n--- stderr\n\(.err)"'
+          [ "$STATUS" = "Success" ]
