@@ -1,0 +1,61 @@
+:root {
+  --font-inter: "Inter Variable";
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: var(--andaaz-page-padding);
+  color: var(--andaaz-ink);
+  background: var(--andaaz-canvas);
+  font-family: var(--andaaz-font-body);
+  font-size: var(--andaaz-body-font-size);
+  line-height: var(--andaaz-body-line-height);
+}
+
+.shell {
+  max-width: var(--andaaz-card-width);
+  margin-inline: auto;
+  padding: 48px var(--andaaz-gutter);
+  border-radius: var(--andaaz-card-radius);
+  background: var(--andaaz-surface);
+  box-shadow: var(--andaaz-card-shadow);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--andaaz-headline-font-size);
+  line-height: var(--andaaz-headline-line-height);
+  font-weight: var(--andaaz-headline-font-weight);
+  letter-spacing: var(--andaaz-headline-letter-spacing);
+}
+
+.status {
+  width: fit-content;
+  margin: 24px 0 0;
+  padding: 4px 12px;
+  border: 1px solid var(--andaaz-line);
+  border-radius: var(--andaaz-cue-card-radius);
+  color: var(--andaaz-ink-secondary);
+  background: var(--andaaz-canvas);
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: var(--andaaz-mobile-page-padding);
+  }
+
+  .shell {
+    padding: 32px var(--andaaz-mobile-gutter);
+    border-radius: var(--andaaz-mobile-card-radius);
+  }
+
+  h1 {
+    font-size: var(--andaaz-mobile-headline-font-size);
+    line-height: var(--andaaz-mobile-headline-line-height);
+  }
+}

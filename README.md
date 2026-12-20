@@ -11,4 +11,4 @@ Turn a family cooking video into a recipe a first-timer can follow. Start with g
 | [RESEARCH.md](RESEARCH.md) | Comparable products, AWS capability checks, and the audio vs. video experiment |
 | [Design system](design/README.md) | Source provenance and instructions for applying the [CSS tokens](design/tokens.css) |
 
-The starter contains planning docs and design tokens. The app, cloud integration, and demo fixture are the first tasks in the plan.
+Run the web and API scaffold using [setup.md](setup.md). The upload pipeline, cloud integration, and demo fixture are tracked in the technical plan.
