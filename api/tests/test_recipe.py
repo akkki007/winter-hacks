@@ -4,7 +4,7 @@ import pytest
 
 from evidence import Utterance, Word
 from media import SampledFrame
-from recipe import Observation, RecipeInvalid, build_catalog, tidy_note
+from recipe import Observation, RecipeInvalid, build_catalog, parse_screen_quantities, tidy_note
 from recipe import validate_recipe as _validate
 
 
@@ -132,6 +132,53 @@ class TestValidateRecipe:
         got = validate_recipe(raw, catalog, duration_ms=60_000)
 
         assert got.ingredients[1].amount is None
+
+    def test_keeps_an_amount_the_cook_said(self, catalog) -> None:
+        raw = good_recipe()
+        raw["ingredients"][1]["amount"] = "1 tsp"
+        raw["ingredients"][1]["amountQuote"] = "तेल गरम मसाला"
+
+        got = validate_recipe(raw, catalog, duration_ms=60_000)
+
+        assert got.ingredients[1].amount == "1 tsp"
+        assert got.ingredients[1].question is None
+
+    def test_keeps_an_amount_the_screen_wrote(self) -> None:
+        shown = build_catalog(
+            [utterance("u1", "तेल गरम मसाला", 1_000, 3_000)],
+            [],
+            [Observation(start_ms=1_000, end_ms=3_000, note="On screen: 2 tbsp yogurt; 250 g mutton")],
+        )
+        raw = good_recipe()
+        raw["ingredients"][1] = {
+            "name": "Yogurt",
+            "amount": "2 tbsp",
+            "amountQuote": "2 tbsp yogurt",
+            "note": None,
+        }
+
+        got = validate_recipe(raw, shown, duration_ms=60_000)
+
+        assert got.ingredients[1].amount == "2 tbsp"
+
+    def test_drops_an_amount_found_in_neither_source(self, catalog) -> None:
+        """A plausible number with no words behind it is still a guess: by eye."""
+        raw = good_recipe()
+        raw["ingredients"][1]["amount"] = "1 tsp"
+        raw["ingredients"][1]["amountQuote"] = "एक चम्मच"
+
+        got = validate_recipe(raw, catalog, duration_ms=60_000)
+
+        assert got.ingredients[1].amount is None
+        assert got.ingredients[1].question == "How much garam masala?"
+
+    def test_reads_quantity_lines_and_skips_none(self) -> None:
+        assert parse_screen_quantities("- 2 tbsp yogurt\n* 250 g mutton\n\n") == [
+            "2 tbsp yogurt",
+            "250 g mutton",
+        ]
+        assert parse_screen_quantities("NONE") == []
+        assert parse_screen_quantities("none.") == []
 
     def test_rejects_evidence_outside_the_clip(self) -> None:
         late = build_catalog([utterance("u1", "x", 59_000, 90_000)], [])

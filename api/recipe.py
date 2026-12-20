@@ -209,6 +209,35 @@ def _said(quote: object, catalog: list[CatalogItem]) -> str | None:
     return None
 
 
+def _written(quote: str, catalog: list[CatalogItem]) -> bool:
+    """True if the quote sits in text the video wrote on screen."""
+    tidy = " ".join(quote.split()).lower()
+    for item in catalog:
+        if item.kind == "frame" and (item.text or "").startswith(SCREEN_PREFIX):
+            if tidy and tidy in " ".join(item.text.split()).lower():
+                return True
+    return False
+
+
+def _grounded_amount(raw_ingredient: dict, catalog: list[CatalogItem]) -> str | None:
+    """The amount, if the cook said it or the screen wrote it; otherwise None.
+
+    A model asked for an amount supplies a plausible one whether or not it was
+    ever given, so the number is kept only beside words that really appear in
+    the speech or in the text read off the frames.
+    """
+    amount = raw_ingredient.get("amount")
+    if not isinstance(amount, (str, int, float)) or isinstance(amount, bool):
+        return None
+    amount = str(amount).strip()
+    quote = raw_ingredient.get("amountQuote")
+    if not amount or not isinstance(quote, str):
+        return None
+    if _said(quote, catalog) is not None or _written(quote, catalog):
+        return amount
+    return None
+
+
 def _whole_number(value: object, low: int, high: int) -> int | None:
     # bool is an int in Python, and `true` is not a number of minutes.
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -339,6 +368,8 @@ def validate_recipe(
             for item in catalog:
                 if item.kind != "frame" or not item.text:
                     continue
+                if item.text.startswith(SCREEN_PREFIX):
+                    continue  # a list of written amounts, not a view of the pan
                 if item.end_ms - item.start_ms > ATTACHABLE_NOTE_MS:
                     continue  # the clip-wide overview overlaps every step, so it describes none
                 if item.start_ms > pin_span[1] or item.end_ms < pin_span[0]:
@@ -372,13 +403,16 @@ def validate_recipe(
     for raw_ingredient in raw.get("ingredients") or []:
         if not isinstance(raw_ingredient, dict):
             continue
+        name = str(raw_ingredient.get("name", "")).strip()
         question = raw_ingredient.get("question") or None
-        amount = raw_ingredient.get("amount") or None
+        amount = _grounded_amount(raw_ingredient, catalog)
         if question:
             amount = None  # the recording left it unclear; do not state a number
+        elif amount is None:
+            question = f"How much {name.lower()}?" if name else None
         ingredients.append(
             Ingredient(
-                name=str(raw_ingredient.get("name", "")).strip(),
+                name=name,
                 amount=amount,
                 note=raw_ingredient.get("note") or None,
                 question=question,
@@ -432,10 +466,13 @@ Write the recipe the cook is describing. Rules:
 - "tips": asides that are not steps - what to serve it with, what to watch
   for, how to store it. Each has "text" (English) and "quote" (the exact Hindi
   words, copied from a speech line). Leave the list empty if there are none.
-- Amounts: if the cook states one, record it. If the cook never says how much
-  (very common - "thoda sa", "khoob", or no amount at all), leave "amount"
-  null and write a short "question" on that ingredient asking the cook for it.
-  Never guess a number.
+- Amounts: if the cook says one aloud, or the video shows one in writing (a
+  line starting "On screen:" in the second list), use that exact quantity, and
+  put the words it came from in "amountQuote": the Hindi copied from a speech
+  line, or the text copied from the "On screen:" line. Only if neither source
+  gives a specific quantity ("thoda sa", "khoob", or nothing at all), leave
+  "amount" and "amountQuote" null and write a short "question" on that
+  ingredient asking the cook for it. Never guess a number.
 - Set a step's "question" only when the technique itself is unclear.
 
 Return ONLY JSON in this shape:
@@ -444,7 +481,8 @@ Return ONLY JSON in this shape:
  "prepMinutes": int|null, "cookMinutes": int|null, "servings": int|null,
  "timingQuote": str|null,
  "tips": [{"text": str, "quote": str}],
- "ingredients": [{"name": str, "amount": str|null, "note": str|null, "question": str|null}],
+ "ingredients": [{"name": str, "amount": str|null, "amountQuote": str|null,
+                  "note": str|null, "question": str|null}],
  "steps": [{"id": str, "instruction": str, "quote": str, "evidenceIds": [str],
             "visualCue": str|null, "question": str|null}]}
 """
@@ -462,6 +500,29 @@ what the pan shows, not what the captions say.
 If the frames show a person talking and no food, say exactly:
 "No cooking visible."
 """
+
+
+_READ = """These frames come from a home cooking video.
+
+If an ingredient and its quantity are written on screen - for example
+"2 tbsp yogurt", "250 g mutton" or "Salt - 1 tsp" - list each one exactly as
+it is written, one per line, and nothing else. Skip any other text.
+
+If no ingredient quantity is written in these frames, answer exactly: NONE
+"""
+
+SCREEN_PREFIX = "On screen: "
+
+
+def parse_screen_quantities(reply: str) -> list[str]:
+    """The quantity lines a reply listed, without bullets, blanks or NONE."""
+    found: list[str] = []
+    for line in reply.splitlines():
+        text = " ".join(line.strip().lstrip("-*\u2022 ").split())
+        if not text or text.upper().rstrip(".") == "NONE" or len(text) > 80:
+            continue
+        found.append(text)
+    return found
 
 
 def tidy_note(note: str) -> str | None:
@@ -502,6 +563,51 @@ def _observe(
     return tidy_note(response["output"]["message"]["content"][0]["text"])
 
 
+def _read_screen_quantities(
+    client, model_id: str, frames: list[SampledFrame], batch: int = 4
+) -> list[Observation]:
+    """Quantities the video writes on screen, which the cook may never say aloud."""
+    seen: set[str] = set()
+    readings: list[Observation] = []
+    for index in range(0, len(frames), batch):
+        group = frames[index : index + batch]
+        blocks: list[dict] = [{"text": _READ}]
+        for frame in group:
+            try:
+                raw = frame.path.read_bytes()
+            except OSError:
+                continue
+            blocks.append({"text": f"At {frame.at_s:.1f}s:"})
+            blocks.append({"image": {"format": "jpeg", "source": {"bytes": raw}}})
+        if len(blocks) == 1:
+            continue
+        try:
+            response = client.converse(
+                modelId=model_id,
+                messages=[{"role": "user", "content": blocks}],
+                inferenceConfig={"maxTokens": 120, "temperature": 0.0},
+            )
+            reply = response["output"]["message"]["content"][0]["text"]
+        except (BotoCoreError, ClientError, KeyError, IndexError):
+            continue  # reading the screen is a bonus; never fatal
+
+        fresh = []
+        for line in parse_screen_quantities(reply):
+            if line.lower() not in seen:
+                seen.add(line.lower())
+                fresh.append(line)
+        if fresh:
+            readings.append(
+                Observation(
+                    at_ms=int(group[0].at_s * 1000),
+                    start_ms=int(group[0].at_s * 1000),
+                    end_ms=int(group[-1].at_s * 1000),
+                    note=SCREEN_PREFIX + "; ".join(fresh),
+                )
+            )
+    return readings
+
+
 def describe_frames(
     cue_times_ms: list[int],
     frames: list[SampledFrame],
@@ -533,6 +639,8 @@ def describe_frames(
                 )
             )
 
+    observations.extend(_read_screen_quantities(client, model_id, frames))
+
     cue_seconds = {round(at / 1000) for at in cue_times_ms}
     spread = [f for f in frames if round(f.at_s) not in cue_seconds]
     if spread:
@@ -558,7 +666,8 @@ Reminders, because they are the ones that get dropped:
   "quote" is Hindi, copied exactly from a speech line above, never translated.
 - Every step cites at least one speech id, plus any shown id covering the
   same moment.
-- Every amount the cook never stated is null, with a question on that
+- An amount the cook said or the screen showed is used exactly, with its
+  "amountQuote". An amount found in neither is null, with a question on that
   ingredient. Never guess a number.
 """
 
